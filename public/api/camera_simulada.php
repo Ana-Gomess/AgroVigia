@@ -93,17 +93,13 @@ try {
         if (!is_string($tipoSaude) || !in_array($tipoSaude, ['', 'ferida', 'termica'], true)) {
             resposta(['erro'=>'Cenário de saúde inválido.'],422);
         }
-        $animalSaude = idPost('animal_id');
         $exemploSaude = filter_var($_POST['saude_exemplo'] ?? 0, FILTER_VALIDATE_INT);
         $segundoVideo = filter_var($_POST['segundo_video'] ?? 0, FILTER_VALIDATE_FLOAT);
         if ($tipoSaude !== '') {
-            if (!$animalSaude || $exemploSaude === false || $exemploSaude < 0 || $exemploSaude >= 40
+            if ($exemploSaude === false || $exemploSaude < 0 || $exemploSaude >= 40
                 || $segundoVideo === false || !is_finite($segundoVideo) || $segundoVideo < 0) {
-                resposta(['erro'=>'Selecione o boi e um exemplo válido para a demonstração.'],422);
+                resposta(['erro'=>'Selecione um exemplo válido para a demonstração.'],422);
             }
-            $st=$pdo->prepare('SELECT 1 FROM animais WHERE id=?');
-            $st->execute([$animalSaude]);
-            if (!$st->fetchColumn()) resposta(['erro'=>'Animal não encontrado.'],422);
         }
         $foto=$_FILES['quadro']??null;
         if(!is_array($foto)||($foto['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK||($foto['size']??0)<1||$foto['size']>2*1024*1024)resposta(['erro'=>'Quadro inválido ou maior que 2 MB.'],422);
@@ -126,7 +122,7 @@ try {
                 $st=$pdo->prepare("SELECT 1 FROM alertas_camera ac JOIN imagens_cameras i ON i.id=ac.imagem_id WHERE i.video_id=? AND ac.status='Pendente' LIMIT 1");$st->execute([$videoId]);
                 if(!$st->fetchColumn()){$st=$pdo->prepare('INSERT INTO alertas_camera(imagem_id) VALUES (?)');$st->execute([$imagemId]);}
                 if ($saude !== null) {
-                    $alertaSaude = registrarSaudeVideo($pdo,$video,$videoId,$imagemId,$animalSaude,
+                    $alertaSaude = registrarSaudeVideo($pdo,$video,$videoId,$imagemId,null,
                         $tipoSaude,$exemploSaude,(float)$segundoVideo,$saude);
                 }
                 $pdo->commit();

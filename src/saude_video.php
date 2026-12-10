@@ -29,13 +29,13 @@ function analisarCenarioSaude(string $tipo, int $exemplo): array
     }
 }
 
-function registrarSaudeVideo(PDO $pdo, array $video, int $videoId, int $imagemId, int $animalId,
+function registrarSaudeVideo(PDO $pdo, array $video, int $videoId, int $imagemId, ?int $animalId,
     string $tipo, int $exemplo, float $segundo, array $resultado): ?int
 {
     if (!$resultado['detectado']) return null;
     $existente = $pdo->prepare("SELECT id FROM alertas_sinteticos
-        WHERE video_id=? AND animal_id=? AND tipo=? AND exemplo=? AND status='Pendente'");
-    $existente->execute([$videoId, $animalId, $tipo, $exemplo]);
+        WHERE video_id=? AND animal_id IS NULL AND tipo=? AND exemplo=? AND status='Pendente'");
+    $existente->execute([$videoId, $tipo, $exemplo]);
     $id = $existente->fetchColumn();
     if ($id !== false) return (int)$id;
     $inserir = $pdo->prepare("INSERT INTO alertas_sinteticos
