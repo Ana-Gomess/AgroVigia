@@ -1,0 +1,10 @@
+/storage/*
+!/storage/.gitkeep
+/vendor/
+/.env
+/.venv/
+/ai/__pycache__/
+/ai/models/*.pt
+/.verificacao/
+/work/
+*.pyc
