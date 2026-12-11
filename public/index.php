@@ -82,9 +82,9 @@ try {
     </div>
     <div class="ref-bottom-grid">
       <section class="ref-chart" aria-labelledby="ref-chart-title">
-        <div class="ref-section-top"><h2 id="ref-chart-title">Quantidade de animais</h2><span>Exemplo de 7 dias</span></div>
-        <div class="ref-chart-plot" role="img" aria-label="Dados ilustrativos de quantidade de animais por dia: segunda 8, terça 11, quarta 9, quinta 13, sexta 10, sábado 12, domingo 10.">
-          <?php foreach ([['Seg',8],['Ter',11],['Qua',9],['Qui',13],['Sex',10],['Sáb',12],['Dom',10]] as [$dia,$valor]): ?>
+        <div class="ref-section-top"><h2 id="ref-chart-title">Quantidade de alertas</h2><span>Exemplo de 7 dias</span></div>
+        <div class="ref-chart-plot" role="img" aria-label="Dados fictícios de quantidade de alertas por dia: segunda 1, terça 0, quarta 2, quinta 0, sexta 1, sábado 1, domingo 0.">
+          <?php foreach ([['Seg',1],['Ter',0],['Qua',2],['Qui',0],['Sex',1],['Sáb',1],['Dom',0]] as [$dia,$valor]): ?>
             <div class="ref-chart-col"><span class="ref-chart-value"><?= $valor ?></span><span class="ref-chart-bar" style="--bar:<?= $valor ?>"></span><span class="ref-chart-day"><?= $dia ?></span></div>
           <?php endforeach; ?>
         </div>

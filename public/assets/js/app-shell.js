@@ -94,17 +94,13 @@
   brand.className = 'app-brand';
   brand.innerHTML = `<span class="marca-icone">${folha}</span><strong>VisãoPecuaria</strong>`;
 
-  const chip = document.createElement('span');
-  chip.className = 'topbar-chip';
-  chip.textContent = 'Uso local · sem login';
-
   const user = document.createElement('a');
   user.className = 'app-user';
   user.href = '/configuracoes.php';
   user.setAttribute('aria-label', 'Configurações');
   user.textContent = 'VP';
 
-  top.append(toggle, brand, chip, user);
+  top.append(toggle, brand, user);
   content.append(top);
 
   const scrim = document.createElement('div');
