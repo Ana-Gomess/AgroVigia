@@ -120,8 +120,6 @@ try {
                 $pdo->beginTransaction();
                 $st=$pdo->prepare("INSERT INTO imagens_cameras(setor_id,camera_id,arquivo,legenda,quantidade_bovinos,analisado_em,video_id) VALUES (?,?,?,'Simulação de vídeo: bovinos detectados',?,?,?)");
                 $st->execute([$video['setor_id'],$video['camera_id'],$nome,$quantidade,gmdate('Y-m-d H:i:s'),$videoId]);$imagemId=(int)$pdo->lastInsertId();
-                $st=$pdo->prepare("SELECT 1 FROM alertas_camera ac JOIN imagens_cameras i ON i.id=ac.imagem_id WHERE i.video_id=? AND ac.status='Pendente' LIMIT 1");$st->execute([$videoId]);
-                if(!$st->fetchColumn()){$st=$pdo->prepare('INSERT INTO alertas_camera(imagem_id) VALUES (?)');$st->execute([$imagemId]);}
                 if ($saude !== null) {
                     $alertaSaude = registrarSaudeVideo($pdo,$video,$videoId,$imagemId,null,
                         $tipoSaude,$exemploSaude,(float)$segundoVideo,$saude);
@@ -129,7 +127,7 @@ try {
                 $pdo->commit();
             }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();@unlink($pasta.'/'.$nome);throw $e;}
         }
-        resposta(['ok'=>true,'quantidade'=>$quantidade,'imagem_id'=>$imagemId,'alerta'=>$quantidade>0,
+        resposta(['ok'=>true,'quantidade'=>$quantidade,'imagem_id'=>$imagemId,'alerta'=>$alertaSaude !== null,
             'saude'=>$saude,'alerta_saude_id'=>$alertaSaude]);
     }
     resposta(['erro'=>'Ação não reconhecida.'],400);
