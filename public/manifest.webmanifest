@@ -1,7 +1,7 @@
 {
-  "name": "AgroVigia",
-  "short_name": "AgroVigia",
-  "description": "Consulte alertas baixados e compare fotos no campo.",
+  "name": "VisãoPecuaria",
+  "short_name": "VisãoPecuaria",
+  "description": "Alertas do rebanho no aparelho: ficha do boi, foto, vídeo e comparação offline com sincronização automática.",
   "lang": "pt-BR",
   "start_url": "/offline_alertas.php",
   "scope": "/",

@@ -57,11 +57,11 @@
       notificationReady = true;
       state.className = 'mensagem sucesso';
       state.textContent = systemNotificationReady
-        ? 'Avisos do sistema ativados. Mantenha o AgroVigia aberto para consultar novos alertas.'
+        ? 'Avisos do sistema ativados. Mantenha o VisãoPecuaria aberto para consultar novos alertas.'
         : 'Avisos ativados nesta tela. Este endereço precisa de HTTPS para notificações do sistema; mantenha Alertas aberto.';
     } catch {
       state.className = 'mensagem erro';
-      state.textContent = 'Não foi possível ativar os avisos. Verifique a conexão com o AgroVigia.';
+      state.textContent = 'Não foi possível ativar os avisos. Verifique a conexão com o VisãoPecuaria.';
     } finally {
       button.disabled = false;
     }

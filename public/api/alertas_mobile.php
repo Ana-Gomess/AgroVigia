@@ -12,4 +12,4 @@ try {
     foreach($linhas as $a)$lista[]=['id'=>'camera:'.$a['id'],'titulo'=>'Alerta de câmera','texto'=>(int)$a['quantidade_bovinos'].' possível(is) bovino(s) · '.$a['setor'].($a['camera']?' · '.$a['camera']:'')];
     foreach($pdo->query("SELECT id,tipo FROM alertas_sinteticos WHERE status='Pendente'")->fetchAll() as $s)$lista[]=['id'=>'simulacao:'.$s['id'],'titulo'=>'SIMULAÇÃO · Saúde','texto'=>$s['tipo']==='ferida'?'Lesão visual sintética detectada.':'Aquecimento fictício detectado.'];
     echo json_encode(['alertas'=>$lista],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
-}catch(PDOException $ex){error_log('AgroVigia notificações móveis: '.$ex->getMessage());http_response_code(500);echo json_encode(['erro'=>'Não foi possível consultar alertas.']);}
+}catch(PDOException $ex){error_log('VisãoPecuaria notificações móveis: '.$ex->getMessage());http_response_code(500);echo json_encode(['erro'=>'Não foi possível consultar alertas.']);}

@@ -4,6 +4,7 @@ Gera matrizes e máscaras reprodutíveis; não usa fotos de animais nem temperat
 import argparse
 import json
 from pathlib import Path
+import sys
 import numpy as np
 from PIL import Image
 
@@ -98,6 +99,8 @@ def infer(kind,index):
     return {'simulacao':True,'modelo':'synthetic-v1','tipo':kind,'detectado':detected,'caixa':box,'largura':SIZE,'altura':SIZE,'area_pixels':int(mask.sum()),'aviso':'Padrão artificial. Não representa diagnóstico ou temperatura medida.'}
 
 if __name__=='__main__':
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
     parser=argparse.ArgumentParser();parser.add_argument('action',choices=['train','infer']);parser.add_argument('--kind',choices=KINDS);parser.add_argument('--index',type=int,default=0);args=parser.parse_args()
     if args.action=='train':train()
     else:print(json.dumps(infer(args.kind,args.index),ensure_ascii=False))

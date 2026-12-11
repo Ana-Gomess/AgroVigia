@@ -1,4 +1,4 @@
-# AgroVigia
+# VisãoPecuaria
 
 ## Laboratório de saúde sintética (synthetic-v1)
 
@@ -26,39 +26,37 @@ Protótipo acadêmico em PHP e SQLite para registros do rebanho, análise experi
 
 ## 1. Verificar o PHP
 
-No computador utilizado para iniciar o projeto, foi encontrado o PHP do XAMPP em `C:\xampp\php\php.exe`. No PowerShell, dentro da pasta do projeto, confira a versão:
+Nesta máquina, o projeto foi verificado com PHP 8.5.13 em `C:\xampp\php\php.exe`, extensão PDO SQLite e Python 3.13.7 no ambiente virtual `.venv`. Confira as versões no PowerShell:
 
 ```powershell
 & 'C:\xampp\php\php.exe' -v
+& '.\.venv\Scripts\python.exe' --version
 ```
 
-Se o PHP estiver instalado em outro caminho, substitua o caminho acima pelo caminho correto. O projeto foi iniciado com PHP 8.3; a extensão PDO SQLite está disponível nesta instalação.
+Se o PHP estiver instalado em outro caminho, substitua o caminho acima. O site precisa da extensão PDO SQLite habilitada.
 
 ## 2. Iniciar o site
 
-No PowerShell, execute os dois comandos abaixo. O primeiro abre a pasta do projeto, mesmo que o PowerShell tenha iniciado em outra pasta:
+No PowerShell, entre na pasta do projeto e inicie o servidor local com os limites usados para aceitar clipes de até 250 MB:
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\anasg\OneDrive\Documentos\AgroVigia'
-& 'C:\xampp\php\php.exe' -S 127.0.0.1:8000 -t public
+& 'C:\xampp\php\php.exe' -d upload_max_filesize=260M -d post_max_size=260M -d memory_limit=512M -d max_execution_time=900 -S 127.0.0.1:8000 -t public
 ```
 
 Abra no navegador: http://127.0.0.1:8000. Mantenha o PowerShell aberto enquanto utiliza o site; pressione `Ctrl+C` para parar.
 
 ### Demonstração no celular pela rede local
 
-Para abrir o AgroVigia no celular, conecte o computador e o telefone à mesma rede Wi-Fi. Inicie o servidor aceitando conexões da rede com `& 'C:\xampp\php\php.exe' -S 0.0.0.0:8000 -t public`, descubra o endereço IPv4 privado do computador e abra `http://IP-DO-COMPUTADOR:8000` no celular. Se o Windows pedir, permita acesso na rede privada. O teste de foto funciona sem internet pública, desde que os dois aparelhos alcancem o servidor e a IA esteja instalada no computador. A foto sai do celular, mas a análise Python roda no computador.
+Esta versão não tem login e deve permanecer acessível somente pelo próprio computador em `127.0.0.1`. Não a exponha à rede local ou à internet com `0.0.0.0`. O teste em celular exige uma implantação separada com HTTPS e controles de acesso; essa configuração não faz parte deste protótipo.
 
 Nos formulários de imagem, o campo de arquivo solicita a câmera traseira em celulares compatíveis. O navegador pode mostrar a câmera ou um seletor de arquivos. Para testar a comparação individual, use **Identificação experimental** e cadastre primeiro fotos de referência dos animais. A comparação é experimental e retorna candidatos visuais; não confirma a identidade.
 
 ### Câmera simulada por vídeo
 
-Para a demonstração de saúde, selecione o vídeo e abra **Saúde simulada no vídeo**.
-Escolha o modelo, o boi cadastrado e um exemplo com ou sem padrão sintético.
-Quando o detector encontrar bovinos no quadro, o sistema executará o modelo de saúde
-sobre o exemplo sintético selecionado. Uma detecção positiva cria um alerta de simulação
-com a ficha associada manualmente, setor, câmera, segundo do vídeo, quadro capturado
-e imagem sintética. A análise clínica dos pixels do vídeo permanece fora deste experimento.
+Selecione o vídeo e abra **Saúde simulada no vídeo**. A contagem usa o detector de bovinos
+no quadro gravado. Opcionalmente, escolha **Lesão sintética** ou **Aquecimento térmico
+simulado**, além de um exemplo com ou sem padrão. O alerta de saúde usa apenas a imagem
+procedural de demonstração; não analisa ferimentos nem temperatura dos pixels do vídeo.
 
 O pacote offline inclui o quadro capturado, a imagem sintética, os dados básicos da ficha
 e até quatro referências do animal. O vídeo completo permanece no servidor para limitar
@@ -94,7 +92,7 @@ Em **Total do rebanho**, informe e atualize a quantidade total de bovinos da pro
 
 No painel inicial, abra **Propriedade e câmeras** para registrar os dados de uma fazenda e cadastrar seus setores. Depois, cadastre cada câmera em um setor, com uma descrição de sua localização e, opcionalmente, latitude e longitude em graus decimais. Importe fotos JPEG ou PNG e associe-as a um setor e, opcionalmente, a uma câmera cadastrada. Com a IA preparada, cada foto importada é analisada localmente; se forem detectados possíveis bovinos, o sistema cria um alerta para revisão. Também é possível usar a **Câmera simulada por vídeo** para analisar quadros extraídos de um clipe gravado. Se a IA não estiver disponível, a foto continua salva e pode ser reanalisada depois. O modelo atual detecta bovinos, mas não detecta sinais de doença ou ferimentos e pode errar a contagem. As fotos ficam em `storage/cameras` e os vídeos em `storage/videos`; se uma câmera for excluída, suas imagens continuam associadas ao setor, sem a câmera. Ainda não há transmissão contínua de uma câmera IP real.
 
-Em **Analisar foto com IA**, envie uma imagem JPEG ou PNG para detectar possíveis bovinos. Após conferir a foto e a contagem, escolha um animal cadastrado e descreva a observação para criar uma ocorrência com vínculo à imagem. A escolha da identidade é feita pelo usuário. A IA não identifica indivíduos, não detecta ferimentos e não faz diagnóstico. A contagem se limita à imagem e pode conter erros. Vídeos e câmeras contínuas ainda não estão disponíveis.
+Em **Analisar foto com IA**, envie uma imagem JPEG ou PNG para detectar possíveis bovinos. Após conferir a foto e a contagem, escolha um animal cadastrado e descreva a observação para criar uma ocorrência com vínculo à imagem. A escolha da identidade é feita pelo usuário. A IA não identifica indivíduos, não detecta ferimentos e não faz diagnóstico. A contagem se limita à imagem e pode conter erros. Vídeos gravados são analisados em **Câmera simulada**; transmissão contínua de câmera IP não está disponível.
 
 ## 6. Identificação individual experimental
 
@@ -103,17 +101,19 @@ Em **Identificação experimental**, envie fotos que contenham um único bovino 
 ## 7. Uso offline no celular
 
 1. Cadastre fotos de referência em **Identificação experimental** e associe um alerta ao animal. Ocorrências pendentes e alertas de simulação vinculados a um animal permitem a comparação.
-2. No celular, abra **Alertas** pelo endereço HTTPS do AgroVigia com conexão. Aguarde a mensagem informando que há alertas com referências para comparar sem conexão. O navegador guarda o modelo uma vez (aproximadamente 22 MB incluindo o runtime) e baixa as imagens dos alertas com até quatro referências por animal.
+2. No celular, abra **Alertas** pelo endereço HTTPS do VisãoPecuaria com conexão. Aguarde a mensagem informando que há alertas com referências para comparar sem conexão. O navegador guarda o modelo uma vez (aproximadamente 22 MB incluindo o runtime) e baixa as imagens dos alertas com até quatro referências por animal.
 3. Abra **Alertas baixados neste celular** e use **Tirar foto e comparar** ou **Escolher foto** no cartão do animal. A comparação acontece no aparelho. Enquadre um único bovino de um ângulo parecido com as referências. O resultado indica uma possível correspondência visual e exige conferência humana.
 
 **Manter offline** preserva um pacote até remoção manual. Os demais têm prazo local de sete dias, renovado enquanto houver atualizações online do alerta pendente. Para uso no celular, preserve os dados do site no navegador e acesse sempre pelo mesmo endereço.
 
 A comparação offline usa o YOLO11n em ONNX e ONNX Runtime Web 1.22.0 (WebAssembly, uma thread). O descritor vem das camadas intermediárias do detector e o limite de similaridade é experimental. É possível reproduzir o arquivo ONNX instalando o pacote `onnx` no ambiente Python e executando `.venv/Scripts/python.exe ai/exportar_comparacao_offline.py`. A licença do runtime acompanha os arquivos em `public/assets/comparacao`.
 
-Para preparar a IA em outro computador Windows, com Python 3.11 e acesso à internet, na pasta do projeto execute:
+Para preparar a IA em outro computador Windows, instale uma versão de Python compatível com os wheels de PyTorch disponíveis e, com acesso à internet, execute na pasta do projeto:
 
 ```powershell
 python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\python.exe -m pip install -r ai/requirements.txt
 New-Item -ItemType Directory -Force ai/models
 .\.venv\Scripts\python.exe -c "import urllib.request; urllib.request.urlretrieve('https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt', 'ai/models/yolo11n.pt')"
@@ -128,7 +128,7 @@ Este servidor é destinado ao desenvolvimento local. O endereço `127.0.0.1` fun
 ## Estrutura
 
 ```text
-AgroVigia/
+VisãoPecuaria/
 ├── public/             Arquivos acessíveis pelo navegador
 │   ├── index.php       Página inicial
 │   └── assets/css/     Estilos da interface

@@ -44,7 +44,7 @@ function analisarQuadro(string $arquivo): int
     }
     $resultado = json_decode(trim($saida), true);
     if ($codigo !== 0 || !is_array($resultado) || !isset($resultado['quantidade']) || !is_int($resultado['quantidade']) || $resultado['quantidade'] < 0) {
-        error_log('AgroVigia quadro simulado: ' . $erro . ' ' . $saida);
+        error_log('VisãoPecuaria quadro simulado: ' . $erro . ' ' . $saida);
         throw new RuntimeException('Não foi possível analisar este quadro.');
     }
     return $resultado['quantidade'];
@@ -134,6 +134,6 @@ try {
     resposta(['erro'=>'Ação não reconhecida.'],400);
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) $pdo->rollBack();
-    error_log('AgroVigia câmera simulada: '.$e->getMessage());
+    error_log('VisãoPecuaria câmera simulada: '.$e->getMessage());
     resposta(['erro'=>$e instanceof RuntimeException ? $e->getMessage() : 'Falha ao processar a solicitação. Consulte o log do servidor.'],500);
 }

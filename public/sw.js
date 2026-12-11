@@ -1,6 +1,6 @@
-const CACHE='agrovigia-offline-v5';
+const CACHE='agrovigia-offline-v8';
 const SHELL=[
-  '/offline.php','/offline_alertas.php','/assets/css/style.css','/assets/js/offline.js','/assets/js/app-shell.js',
+  '/offline_alertas.php','/assets/css/style.css','/assets/js/app-shell.js',
   '/assets/js/alertas_offline.js','/assets/js/comparar_alerta.js','/assets/js/comparacao_local.mjs',
   '/assets/comparacao/ort.wasm.min.mjs','/assets/comparacao/ort-wasm-simd-threaded.mjs',
   '/assets/comparacao/ort-wasm-simd-threaded.wasm','/assets/comparacao/yolo11n-bovino-v1.onnx',
@@ -13,12 +13,12 @@ self.addEventListener('fetch',event=>{
   const request=event.request,url=new URL(request.url);
   if(url.origin!==location.origin||request.method!=='GET')return;
   if(request.mode==='navigate'){
-    const fallback=url.pathname==='/offline.php'?'/offline.php':'/offline_alertas.php';
+    const fallback='/offline_alertas.php';
     const stored=()=>caches.match(fallback,{cacheName:CACHE});
     event.respondWith((async()=>{
       if(url.pathname==='/offline_alertas.php') {const page=await stored();if(page)return page;}
       try {return await fetch(request);}
-      catch {return await stored()||new Response('Abra o AgroVigia offline para consultar dados previamente baixados.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}
+      catch {return await stored()||new Response('Abra o VisãoPecuaria offline para consultar dados previamente baixados.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}
     })());
     return;
   }

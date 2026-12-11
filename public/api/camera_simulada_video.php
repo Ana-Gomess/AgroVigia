@@ -22,4 +22,4 @@ try {
     $fp=fopen($arquivo,'rb');if(!$fp){http_response_code(404);exit;}fseek($fp,$inicio);$restante=$fim-$inicio+1;
     while($restante>0&&!feof($fp)){ $bloco=fread($fp,min(1024*1024,$restante));if($bloco===false||$bloco==='')break;echo $bloco;$restante-=strlen($bloco); }
     fclose($fp);
-}catch(Throwable $e){error_log('AgroVigia vídeo simulado: '.$e->getMessage());http_response_code(500);}
+}catch(Throwable $e){error_log('VisãoPecuaria vídeo simulado: '.$e->getMessage());http_response_code(500);}

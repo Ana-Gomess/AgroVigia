@@ -88,7 +88,7 @@ try {
             $stmt = $pdo->prepare('DELETE FROM ocorrencias WHERE id=?'); $stmt->execute([$id]);
             $excluida = $stmt->rowCount() > 0;
             $pdo->commit();
-            $_SESSION['ocorrencia_sucesso'] = $excluida ? 'Ocorrência excluída. Fotos analisadas permanecem em Analisar foto com IA.' : 'Ocorrência não encontrada.';
+            $_SESSION['ocorrencia_sucesso'] = $excluida ? 'Ocorrência excluída. Fotos analisadas permanecem salvas no sistema.' : 'Ocorrência não encontrada.';
             header('Location: ' . $retorno, true, 303); exit;
         }
     }
@@ -106,18 +106,18 @@ try {
     }
 } catch (PDOException $ex) {
     if ($pdo && $pdo->inTransaction()) $pdo->rollBack();
-    error_log('AgroVigia ocorrências: ' . $ex->getMessage());
+    error_log('VisãoPecuaria ocorrências: ' . $ex->getMessage());
     $erros[] = (int)($ex->errorInfo[1] ?? 0) === 19 ? 'Não foi possível salvar. Confira se o animal ainda está cadastrado.' : 'Não foi possível acessar ou salvar as ocorrências.';
     if ($pdo && !$animais) { try { $animais = $pdo->query('SELECT id, identificacao, nome FROM animais ORDER BY identificacao')->fetchAll(); } catch (PDOException $ignorado) { error_log($ignorado->getMessage()); } }
 }
 ?>
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manejo | AgroVigia</title><link rel="stylesheet" href="/assets/css/style.css"></head><body>
-<header class="topo"><div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">A</span> AgroVigia</a><a class="nav-link" href="/">Início</a></div></header>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manejo | VisãoPecuaria</title><link rel="stylesheet" href="/assets/css/style.css"></head><body>
+<header class="topo"><div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">VP</span> VisãoPecuaria</a><a class="nav-link" href="/">Início</a></div></header>
 <main class="container cadastro"><p class="sobretitulo">ACOMPANHAMENTO</p><h1>Manejo</h1><p class="introducao">Registre vacinações, tratamentos, pesagens e outras atividades do rebanho.</p>
 <?php if ($sucesso): ?><div class="mensagem sucesso" role="status"><?=e($sucesso)?></div><?php endif; ?>
 <?php if ($erros || $errosFiltros): ?><div class="mensagem erro" role="alert"><strong>Revise as informações:</strong><ul><?php foreach (array_merge($erros, $errosFiltros) as $erro): ?><li><?=e($erro)?></li><?php endforeach; ?></ul></div><?php endif; ?>
-<?php if ($confirmar): ?><section class="painel confirmacao"><h2>Confirmar exclusão</h2><p>Deseja excluir a ocorrência de <strong><?=e(($confirmar['nome'] ? $confirmar['nome'].' · ' : '').$confirmar['identificacao'])?></strong>, registrada em <?=e(dataBr($confirmar['data_ocorrencia']))?>? Esta ação não pode ser desfeita.</p><?php if ($confirmar['analise_id']): ?><p>A foto analisada continuará disponível em <strong>Analisar foto com IA</strong>, sem vínculo com esta ocorrência.</p><?php endif; ?><form method="post" action="<?=e($retorno)?>"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="acao" value="excluir"><input type="hidden" name="id" value="<?=(int)$confirmar['id']?>"><button class="botao-excluir">Sim, excluir ocorrência</button> <a class="nav-link" href="<?=e($retorno)?>">Cancelar</a></form></section><?php endif; ?>
+<?php if ($confirmar): ?><section class="painel confirmacao"><h2>Confirmar exclusão</h2><p>Deseja excluir a ocorrência de <strong><?=e(($confirmar['nome'] ? $confirmar['nome'].' · ' : '').$confirmar['identificacao'])?></strong>, registrada em <?=e(dataBr($confirmar['data_ocorrencia']))?>? Esta ação não pode ser desfeita.</p><?php if ($confirmar['analise_id']): ?><p>A foto analisada continuará disponível no sistema, sem vínculo com esta ocorrência.</p><?php endif; ?><form method="post" action="<?=e($retorno)?>"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="acao" value="excluir"><input type="hidden" name="id" value="<?=(int)$confirmar['id']?>"><button class="botao-excluir">Sim, excluir ocorrência</button> <a class="nav-link" href="<?=e($retorno)?>">Cancelar</a></form></section><?php endif; ?>
 <div class="cadastro-grade"><section class="painel" id="form-ocorrencia"><h2><?=$edicaoId?'Editar ocorrência':'Nova ocorrência'?></h2><p class="ajuda">Preencha os dados da observação. O registro é feito manualmente.</p>
 <?php if (!$animais): ?><p class="vazio">Cadastre um animal antes de registrar uma ocorrência. <a class="nav-link" href="/animais.php">Cadastrar animal</a></p><?php else: ?>
 <form method="post" action="<?=e($retorno)?>"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="acao" value="<?=$edicaoId?'editar':'criar'?>"><?php if ($edicaoId): ?><input type="hidden" name="id" value="<?=(int)$edicaoId?>"><?php endif; ?>

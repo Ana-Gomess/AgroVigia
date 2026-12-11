@@ -71,7 +71,7 @@ if (!$id) {
             $st->execute([$id]);$manejos=$st->fetchAll();
         }
     } catch (PDOException $ex) {
-        error_log('AgroVigia ficha: ' . $ex->getMessage());
+        error_log('VisãoPecuaria ficha: ' . $ex->getMessage());
         http_response_code(500);
         $erro = 'Não foi possível carregar a ficha do animal.';
         $animal = null;
@@ -79,8 +79,8 @@ if (!$id) {
 }
 ?>
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ficha do animal | AgroVigia</title><link rel="stylesheet" href="/assets/css/style.css"></head>
-<body><header class="topo"><div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">A</span> AgroVigia</a><a class="nav-link" href="/animais.php">Animais</a></div></header>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ficha do animal | VisãoPecuaria</title><link rel="stylesheet" href="/assets/css/style.css"></head>
+<body><header class="topo"><div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">VP</span> VisãoPecuaria</a><a class="nav-link" href="/animais.php">Animais</a></div></header>
 <main class="container cadastro ficha">
 <?php if ($erro): ?>
     <div class="mensagem erro" role="alert"><?=e($erro)?></div><a class="nav-link" href="/animais.php">Voltar para animais</a>

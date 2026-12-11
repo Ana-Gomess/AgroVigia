@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#173d2e">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="stylesheet" href="/assets/css/style.css">
-    <title>Alertas baixados | AgroVigia</title>
+    <title>Alertas | VisãoPecuaria</title>
     <style>
         .offline-dados { display: grid; gap: 1rem; }
         .comparar-alerta { margin-top: 1.25rem; }
@@ -18,14 +18,15 @@
 </head>
 <body>
 <header class="topo">
-    <div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">A</span> AgroVigia</a></div>
+    <div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">VP</span> VisãoPecuaria</a></div>
 </header>
 <main class="container cadastro">
-    <h1>Alertas baixados</h1>
-    <p class="introducao">Abra um alerta para consultar a ficha e comparar uma foto com as referências salvas no aparelho.</p>
+    <p class="sobretitulo">ALERTAS · SEM INTERNET</p>
+    <h1>Alertas</h1>
+    <p class="introducao">Mesmo sem internet: ficha do boi do alerta, foto e vídeo do que a IA achou de estranho, e comparação com a foto que você tirar no pasto. A sincronização é automática quando a conexão volta.</p>
     <p id="offline-cache-status" class="mensagem" role="status">Lendo os alertas armazenados…</p>
     <section id="lista-alertas-offline" class="offline-dados"></section>
-    <p class="ficha-link"><a class="nav-link" href="/alertas.php">Voltar aos alertas online</a></p>
+    <p class="ficha-link"><a class="nav-link" href="/alertas.php">Abrir Alertas</a> · <a class="nav-link" href="/">Início</a></p>
 </main>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});</script>
 <script defer src="/assets/js/app-shell.js"></script></body>
