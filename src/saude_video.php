@@ -35,8 +35,8 @@ function registrarSaudeVideo(PDO $pdo, array $video, int $videoId, int $imagemId
 {
     if (!$resultado['detectado']) return null;
     $existente = $pdo->prepare("SELECT id FROM alertas_sinteticos
-        WHERE video_id=? AND animal_id IS NULL AND tipo=? AND exemplo=? AND status='Pendente'");
-    $existente->execute([$videoId, $tipo, $exemplo]);
+        WHERE video_id=? AND animal_id IS ? AND tipo=? AND exemplo=? AND status='Pendente'");
+    $existente->execute([$videoId, $animalId, $tipo, $exemplo]);
     $id = $existente->fetchColumn();
     if ($id !== false) return (int)$id;
     $inserir = $pdo->prepare("INSERT INTO alertas_sinteticos

@@ -1,26 +1,18 @@
 # VisãoPecuaria
 
-## Laboratório de saúde sintética (synthetic-v1)
+## Demonstração de alertas de saúde
 
-Abra `/saude_simulada.php` ou **Alertas > Abrir laboratório de saúde simulada**.
-Dois segmentadores por regressão logística foram treinados em texturas procedurais de lesão
-e mapas de intensidade térmica fictícia. Os exemplos são recortes abstratos de 96 × 96 pixels,
-não fotografias de bovinos. A entrada disponível nesta versão é a galeria de teste sintética;
-os modelos não são aplicados automaticamente a fotografias reais ou ao vídeo do pasto.
+Abra **Saúde simulada** e selecione **Simular análise das quatro imagens e criar alertas**.
+O protótipo usa as imagens existentes em `public/assets/demo` e cria alertas demonstrativos
+com associações fixas: `ferida_1.png` e `termica_1.png` -> `vaca_008`; `ferida_2.png` ->
+`vaca_001`; `termica_2.png` -> `vaca_004`. As fichas desses três animais precisam existir.
+Alertas pendentes repetidos para a mesma imagem e animal são reaproveitados.
 
-- Gerador, treinamento e inferência: `ai/saude_sintetica.py` (NumPy e Pillow).
-- Reproduzir: `.venv/Scripts/python.exe ai/saude_sintetica.py train`.
-- Dados e máscaras: `storage/saude_sintetica`, com manifesto de sementes e divisão por imagem.
-- Por modelo: 120 imagens de treino, 40 de validação e 40 de teste, classes equilibradas.
-- Pesos e relatório: `ai/models/saude_sintetica`. Os testes pertencem à mesma família de gerador;
-  desempenho perfeito nesse conjunto simples não estima desempenho em fotografias reais.
-- Detectar um padrão na galeria cria um alerta **SIMULAÇÃO**, com setor/animal opcionais,
-  sem diagnosticar nem alterar o cadastro clínico. Há deduplicação dos alertas pendentes.
-- Os alertas aparecem na tela, nos avisos demonstrativos e no pacote offline.
-- A limpeza automática de pacotes remove somente cópias do navegador, nunca os dados do servidor.
-
-Para uso real, substituir a base por imagens anotadas e avaliar em fazendas/câmeras independentes.
-Não há treino de manqueira nesta etapa, nem reconstrução de temperaturas a partir das cores.
+Essa etapa é um roteiro de apresentação, não uma inferência visual: o sistema não identificou
+o animal pela foto nem diagnosticou uma lesão. As imagens térmicas são ilustrações sem
+temperatura medida. A contagem de bovinos no vídeo permanece independente e não emite alertas.
+Na aba **Alertas**, ficam somente os quatro tipos de caso de saúde e o histórico deles; também
+são esses casos que aparecem nas notificações e nos dados preparados para consulta offline.
 
 Protótipo acadêmico em PHP e SQLite para registros do rebanho, análise experimental de imagens, alertas e uso demonstrativo no celular.
 
@@ -51,20 +43,18 @@ Esta versão não tem login e deve permanecer acessível somente pelo próprio c
 
 Nos formulários de imagem, o campo de arquivo solicita a câmera traseira em celulares compatíveis. O navegador pode mostrar a câmera ou um seletor de arquivos. Para testar a comparação individual, use **Identificação experimental** e cadastre primeiro fotos de referência dos animais. A comparação é experimental e retorna candidatos visuais; não confirma a identidade.
 
+### Instalar como PWA no celular
+
+Abra a URL HTTPS publicada no navegador do celular e toque em **Instalar app** na barra superior. No Android com Chrome/Edge compatível, o botão abre a confirmação nativa quando disponível; se ela não aparecer, use o menu do navegador e escolha **Instalar app** ou **Adicionar à tela inicial**. No iPhone/iPad, abra o site no Safari, toque em **Compartilhar** e escolha **Adicionar à Tela de Início**. O modo local por endereço `127.0.0.1` vale somente para o computador; o celular precisa acessar a implantação HTTPS.
+
 ### Câmera simulada por vídeo
 
-Selecione o vídeo e abra **Saúde simulada no vídeo**. A contagem usa o detector de bovinos
-no quadro gravado. Opcionalmente, escolha **Lesão sintética** ou **Aquecimento térmico
-simulado**, além de um exemplo com ou sem padrão. O alerta de saúde usa apenas a imagem
-procedural de demonstração; não analisa ferimentos nem temperatura dos pixels do vídeo.
+Selecione um vídeo gravado e inicie a reprodução para enviar um quadro a cada 7 segundos
+ao detector de bovinos no servidor. A estimativa de presença/contagem é apenas demonstrativa,
+tem limitações e **não cria alerta**. Para a apresentação dos casos de saúde, use a página
+**Saúde simulada**, que associa as quatro imagens importadas às fichas indicadas acima.
 
-O pacote offline inclui o quadro capturado, a imagem sintética, os dados básicos da ficha
-e até quatro referências do animal. O vídeo completo permanece no servidor para limitar
-o espaço ocupado no celular. Abra a câmera simulada ou Alertas no celular por HTTPS
-e aguarde a confirmação de preparação antes de sair da rede. Alertas pendentes iguais
-do mesmo vídeo, animal, modelo e exemplo são reaproveitados.
-
-Em **Propriedade e câmeras**, abra **Câmera simulada por vídeo**. Envie um clipe MP4 ou WebM de até 250 MB, associe-o a um setor e, opcionalmente, a uma câmera cadastrada. O vídeo fica em `storage/videos` e pode ser selecionado novamente na página. Ao iniciar, a página reproduz o clipe em loop e envia um quadro a cada 7 segundos para a IA instalada no servidor. Quadros com possíveis bovinos são salvos em `storage/cameras` e criam um alerta pendente; quadros sem detecção não são armazenados. É uma simulação com vídeo gravado, não uma transmissão de câmera real. Para arquivos grandes, os limites `upload_max_filesize` e `post_max_size` do PHP também precisam permitir o tamanho escolhido.
+Em **Propriedade e câmeras**, abra **Câmera simulada por vídeo**. Envie um clipe MP4 ou WebM de até 250 MB, associe-o a um setor e, opcionalmente, a uma câmera cadastrada. O vídeo fica em `storage/videos` e pode ser selecionado novamente. A página reproduz o clipe em loop e analisa um quadro a cada 7 segundos. O detector estima quantos bovinos aparecem, mas a contagem não é um alerta de saúde e pode errar. É uma simulação com vídeo gravado, não uma transmissão de câmera real. Para arquivos grandes, os limites `upload_max_filesize` e `post_max_size` do PHP também precisam permitir o tamanho escolhido.
 
 Imagens térmicas fictícias podem aparecer na apresentação como ilustrações identificadas como **simulação**. O modelo atual detecta bovinos em imagens comuns; não estima temperatura e não identifica ferimentos, manqueira ou doença. A comparação individual é experimental e pede conferência humana.
 
@@ -82,7 +72,7 @@ Na ficha do animal, a seção **Histórico de manejo e saúde** permite registra
 
 Na página inicial, selecione **Ocorrências**. Escolha um animal cadastrado, data, tipo e descrição; o local é opcional. Também é possível associar uma imagem importada de câmera. Nesse caso, a ocorrência e seu alerta exibem o setor e a câmera da imagem, além do local digitado. No histórico, é possível filtrar por animal, período e situação, editar ou excluir registros e marcar uma pendência como verificada. Ao excluir uma ocorrência vinculada a uma análise, a associação é removida, mas a foto e a análise permanecem em **Analisar foto com IA**. O registro é manual e não representa diagnóstico. Para preservar o histórico, animais com ocorrências não podem ser excluídos nesta versão.
 
-Em **Alertas**, consulte ocorrências pendentes e alertas automáticos criados quando a IA detecta possíveis bovinos em imagens importadas de câmeras. A contagem serve apenas para destacar uma imagem para revisão humana; pode conter erros e não identifica animais, ferimentos ou doenças. No alerta de câmera, é possível iniciar uma ocorrência e escolher o animal manualmente; o registro passa a exibir o setor e a câmera de origem da imagem. Marcar o alerta como verificado registra a conferência. A tela oferece avisos demonstrativos neste dispositivo: mantenha-a aberta para consultar novos alertas. Notificações do sistema em celulares dependem de um endereço HTTPS e o navegador precisa permitir notificações.
+Em **Alertas**, consulte os alertas de saúde da demonstração, com a imagem importada e o animal associado. Marcar um alerta como verificado registra a conferência no histórico. A contagem de bovinos em vídeo não aparece como alerta. A tela oferece avisos demonstrativos neste dispositivo; notificações do sistema em celulares dependem de HTTPS e de permissão no navegador.
 
 ## 5. Total do rebanho e análise por IA
 

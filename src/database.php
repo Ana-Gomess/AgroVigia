@@ -142,7 +142,8 @@ function banco(): PDO
     foreach ([
         'video_id' => 'INTEGER REFERENCES videos_camera(id) ON DELETE SET NULL',
         'imagem_id' => 'INTEGER REFERENCES imagens_cameras(id) ON DELETE SET NULL',
-        'segundo_video' => 'REAL'
+        'segundo_video' => 'REAL',
+        'arquivo_demo' => 'TEXT'
     ] as $coluna => $tipo) {
         if (!in_array($coluna, $colunasSaude, true)) {
             $pdo->exec("ALTER TABLE alertas_sinteticos ADD COLUMN $coluna $tipo");

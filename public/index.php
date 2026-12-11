@@ -22,10 +22,7 @@ try {
     $animaisComFoto = (int) $pdo->query('SELECT COUNT(DISTINCT animal_id) FROM fotos_referencia')->fetchColumn();
     $totalManejos = (int) $pdo->query('SELECT COUNT(*) FROM manejos')->fetchColumn();
     $totalSetores = (int) $pdo->query('SELECT COUNT(*) FROM setores')->fetchColumn();
-    $ocorrenciasPendentes = (int) $pdo->query("SELECT
-        (SELECT COUNT(*) FROM ocorrencias WHERE status = 'Pendente') +
-        (SELECT COUNT(*) FROM alertas_camera WHERE status = 'Pendente') +
-        (SELECT COUNT(*) FROM alertas_sinteticos WHERE status = 'Pendente')")->fetchColumn();
+    $ocorrenciasPendentes = (int) $pdo->query("SELECT COUNT(*) FROM alertas_sinteticos WHERE status = 'Pendente' AND arquivo_demo IS NOT NULL")->fetchColumn();
     $propriedade = $pdo->query('SELECT nome, municipio, estado FROM propriedade WHERE id = 1')->fetch();
     if ($propriedade) {
         $localPropriedade = trim(

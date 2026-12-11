@@ -1,51 +1,34 @@
 <?php
-// Incluído pela página de alertas, que já inicializa PDO, sessão e escape HTML.
-$sinteticos = $pdo->query("SELECT a.*, s.nome AS setor, n.identificacao, c.nome AS camera_nome, c.localizacao
+// A aba Alertas mostra apenas cenários de saúde da demonstração.
+$stmt = $pdo->query("SELECT a.id,a.tipo,a.exemplo,a.arquivo_demo,a.resultado,a.status,a.criado_em,
+        n.id AS animal_id,n.nome AS animal_nome,n.identificacao,s.nome AS setor
     FROM alertas_sinteticos a
-    LEFT JOIN setores s ON s.id = a.setor_id
-    LEFT JOIN animais n ON n.id = a.animal_id
-    LEFT JOIN videos_camera v ON v.id = a.video_id
-    LEFT JOIN cameras c ON c.id = v.camera_id
-    WHERE a.status = 'Pendente' ORDER BY a.id DESC")->fetchAll();
+    LEFT JOIN animais n ON n.id=a.animal_id
+    LEFT JOIN setores s ON s.id=a.setor_id
+    WHERE a.arquivo_demo IS NOT NULL
+    ORDER BY CASE a.status WHEN 'Pendente' THEN 0 ELSE 1 END,a.id DESC");
+$alertasSaude = $stmt->fetchAll();
+$pendentesSaude = array_values(array_filter($alertasSaude, static fn(array $a): bool => $a['status'] === 'Pendente'));
+$historicoSaude = array_values(array_filter($alertasSaude, static fn(array $a): bool => $a['status'] !== 'Pendente'));
 ?>
-<section class="painel">
-  <h2>Alertas de simulação</h2>
-  <p><a href="/saude_simulada.php">Abrir laboratório de saúde simulada</a></p>
-  <?php if (!$sinteticos): ?><p>Nenhuma detecção sintética pendente.</p><?php endif; ?>
-  <?php foreach ($sinteticos as $s): ?>
-    <article class="animal" data-pacote-offline="simulacao:<?=(int)$s['id']?>">
-      <h3>SIMULAÇÃO · <?=$s['tipo'] === 'ferida' ? 'Lesão visual sintética' : 'Aquecimento térmico simulado'?></h3>
-      <p>Padrão artificial detectado pelo modelo synthetic-v1. Não representa avaliação de saúde de um animal real.</p>
-      <p>Setor: <?=e($s['setor'] ?? 'Não informado')?><?php if ($s['identificacao']): ?> · Animal: <?=e($s['identificacao'])?><?php endif; ?></p>
-      <p><?=e($s['criado_em'])?> (UTC)</p>
-      <?php if ($s['animal_id']): ?>
-        <p><a href="/animal.php?id=<?=(int)$s['animal_id']?>">Ver ficha do boi</a> · <a href="/offline_alertas.php">Abrir pacote offline</a></p>
-      <?php endif; ?>
-      <?php if ($s['imagem_id']): ?>
-        <p>Vídeo #<?=(int)$s['video_id']?> · <?=e((string)round((float)$s['segundo_video'], 1))?> segundos · <?=e($s['camera_nome'] ?? 'Câmera não informada')?> · <?=e($s['localizacao'] ?? '')?></p>
-        <img class="foto-analise" src="/propriedade.php?imagem=<?=(int)$s['imagem_id']?>" alt="Quadro do vídeo analisado para presença de bovinos">
-      <?php endif; ?>
-      <?php if ($s['video_id']): ?>
-        <p class="alerta-midia-titulo">Vídeo gravado usado na demonstração</p>
-        <video class="alerta-video" controls playsinline preload="metadata" src="/api/camera_simulada_video.php?id=<?=(int)$s['video_id']?>"></video>
-      <?php endif; ?>
-      <p class="ajuda">O modelo de saúde analisou somente este recorte sintético:</p>
-      <img width="192" height="192" src="/saude_simulada.php?imagem=1&amp;tipo=<?=e($s['tipo'])?>&amp;exemplo=<?=(int)$s['exemplo']?>" alt="Recorte sintético analisado pelo modelo">
-      <details>
-        <summary>Ver imagens ilustrativas do cenário</summary>
-        <p class="ajuda">As imagens abaixo são ilustrações; não foram analisadas pela IA. As térmicas não contêm medições de temperatura.</p>
-        <div class="demo-midia-grade">
-          <?php for ($numero = 1; $numero <= 2; $numero++): $arquivo = $s['tipo'] === 'ferida' ? 'ferida_' . $numero : 'termica_' . $numero; ?>
-            <figure><img src="/assets/demo/<?=e($arquivo)?>.png" alt="<?= $s['tipo'] === 'ferida' ? 'Foto ilustrativa de vaca com ferimento' : 'Imagem térmica simulada de vaca' ?>" loading="lazy"><figcaption><?= $s['tipo'] === 'ferida' ? 'Ferimento ilustrativo' : 'Imagem térmica simulada' ?> <?=$numero?></figcaption></figure>
-          <?php endfor; ?>
-        </div>
-      </details>
-      <form method="post" action="/saude_simulada.php">
-        <input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>">
-        <input type="hidden" name="acao" value="verificar">
-        <input type="hidden" name="id" value="<?=(int)$s['id']?>">
-        <button>Marcar simulação como verificada</button>
-      </form>
-    </article>
-  <?php endforeach; ?>
-</section>
+<section class="painel"><div class="lista-cabecalho"><div><h2>Alertas de saúde</h2><p class="ajuda">Cada alerta mostra a imagem de demonstração e o animal associado.</p></div><a class="nav-link" href="/saude_simulada.php">Preparar demonstração</a></div>
+<?php if (!$pendentesSaude): ?><p class="vazio">Nenhum alerta de saúde pendente. Abra a demonstração para processar as imagens.</p><?php endif; ?>
+<div class="alertas-lista">
+<?php foreach ($pendentesSaude as $a):
+    $sinal = $a['tipo'] === 'ferida' ? 'Possível ferimento externo (simulação)' : 'Possível alteração térmica (simulação)';
+    $resultado = json_decode((string)$a['resultado'], true) ?: [];
+?>
+<article class="painel alerta-cartao"><div class="alerta-conteudo"><div class="alerta-cabecalho"><h3><?=e($a['animal_nome'] ?: $a['identificacao'] ?: 'Animal sem ficha')?></h3><span class="estado">Pendente</span></div>
+<p class="alerta-meta"><strong><?=e($sinal)?></strong> · Imagem <?=e($a['arquivo_demo'])?></p>
+<p class="alerta-local"><strong>Animal associado:</strong> <?=e($a['animal_nome'] ?: 'Não informado')?> · <?=e($a['identificacao'] ?: 'sem identificação')?></p>
+<p class="alerta-local"><strong>Local:</strong> <?=e($a['setor'] ?: 'Câmera de demonstração')?></p>
+<p class="alerta-descricao"><?=e($resultado['aviso'] ?? 'Cenário demonstrativo; não representa diagnóstico real.')?> A correspondência com a ficha é pré-configurada para a apresentação.</p>
+<?php if ($a['animal_id']): ?><p><a class="nav-link" href="/animal.php?id=<?=(int)$a['animal_id']?>">Abrir ficha do animal</a></p><?php endif; ?>
+<form method="post" action="/saude_simulada.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="acao" value="verificar"><input type="hidden" name="id" value="<?=(int)$a['id']?>"><button class="botao-verificar" type="submit">Marcar como verificado</button></form></div>
+<div class="alerta-foto"><p class="alerta-midia-titulo">Imagem associada ao alerta</p><a href="/assets/demo/<?=e($a['arquivo_demo'])?>" target="_blank" rel="noopener"><img class="foto-analise" src="/assets/demo/<?=e($a['arquivo_demo'])?>" alt="<?=e($sinal)?> associada a <?=e($a['identificacao'] ?: 'um animal')?>"></a></div></article>
+<?php endforeach; ?>
+</div></section>
+<section class="painel historico-alertas"><h2>Histórico de alertas de saúde</h2>
+<?php if (!$historicoSaude): ?><p class="vazio">Ainda não há alertas de saúde verificados.</p><?php else: ?><div class="lista-animais">
+<?php foreach ($historicoSaude as $a): ?><article class="animal"><h3><?=e(($a['animal_nome'] ?: $a['identificacao'] ?: 'Animal') . ' · ' . $a['arquivo_demo'])?></h3><p><?=e($a['tipo'] === 'ferida' ? 'Possível ferimento externo (simulação)' : 'Possível alteração térmica (simulação)')?> · <?=e($a['status'])?> · <?=e($a['criado_em'])?></p><?php if ($a['animal_id']): ?><a class="nav-link" href="/animal.php?id=<?=(int)$a['animal_id']?>">Ver ficha</a><?php endif; ?></article><?php endforeach; ?>
+</div><?php endif; ?></section>

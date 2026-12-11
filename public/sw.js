@@ -1,10 +1,10 @@
-const CACHE='agrovigia-offline-v9';
+const CACHE='agrovigia-offline-v11';
 const SHELL=[
   '/offline_alertas.php','/assets/css/style.css','/assets/js/app-shell.js',
   '/assets/js/alertas_offline.js','/assets/js/comparar_alerta.js','/assets/js/comparacao_local.mjs',
   '/assets/comparacao/ort.wasm.min.mjs','/assets/comparacao/ort-wasm-simd-threaded.mjs',
   '/assets/comparacao/ort-wasm-simd-threaded.wasm','/assets/comparacao/yolo11n-bovino-v1.onnx',
-  '/manifest.webmanifest','/assets/icon.svg'
+  '/manifest.webmanifest','/assets/icon.svg','/assets/icon-192.png','/assets/icon-512.png','/assets/icon-180.png'
 ];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('agrovigia-offline-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

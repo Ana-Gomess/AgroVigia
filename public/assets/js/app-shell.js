@@ -2,6 +2,26 @@
    Injeta a navegação em todas as páginas e recolhe os nós do <body>
    dentro de .app-content (o <header class="topo"> antigo é descartado). */
 (() => {
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const manifest = document.createElement('link');
+    manifest.rel = 'manifest';
+    manifest.href = '/manifest.webmanifest';
+    document.head.append(manifest);
+  }
+  if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+    const appleIcon = document.createElement('link');
+    appleIcon.rel = 'apple-touch-icon';
+    appleIcon.href = '/assets/icon-180.png';
+    document.head.append(appleIcon);
+  }
+  if (!document.querySelector('meta[name="apple-mobile-web-app-capable"]')) {
+    const appleStandalone = document.createElement('meta');
+    appleStandalone.name = 'apple-mobile-web-app-capable';
+    appleStandalone.content = 'yes';
+    document.head.append(appleStandalone);
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
   const ico = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
   const folha = ico('<path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 10-9 3 0 6 1 6 1s0 4-1 7c-1.5 4.5-5 8-8 8Z"/><path d="M4 21c4-6 8-10 13-12"/>');
   const icons = {
@@ -66,16 +86,6 @@
     side.append(nav);
   }
 
-  const conta = document.createElement('div');
-  conta.className = 'sidebar-conta';
-  conta.innerHTML = `
-    <p class="sidebar-rotulo">Conta local</p>
-    <a class="sidebar-conta-link" href="/configuracoes.php" aria-label="Configurações e cópia de segurança">
-      <span class="conta-avatar" aria-hidden="true">${ico('<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>')}</span>
-      <span><strong>Propriedade local</strong><small>Configurações e backup</small></span>
-    </a>`;
-  side.append(conta);
-
   /* Conteúdo + barra superior */
   const content = document.createElement('div');
   content.className = 'app-content';
@@ -94,14 +104,45 @@
   brand.className = 'app-brand';
   brand.innerHTML = `<span class="marca-icone">${folha}</span><strong>VisãoPecuaria</strong>`;
 
-  const user = document.createElement('a');
-  user.className = 'app-user';
-  user.href = '/configuracoes.php';
-  user.setAttribute('aria-label', 'Configurações');
-  user.textContent = 'VP';
+  const install = document.createElement('button');
+  install.className = 'pwa-install-button';
+  install.type = 'button';
+  install.textContent = 'Instalar app';
+  install.setAttribute('aria-label', 'Instalar VisãoPecuaria no celular');
 
-  top.append(toggle, brand, user);
+  const installHelp = document.createElement('p');
+  installHelp.className = 'pwa-install-help';
+  installHelp.setAttribute('role', 'status');
+  installHelp.setAttribute('aria-live', 'polite');
+  installHelp.hidden = true;
+
+  top.append(toggle, brand, install);
   content.append(top);
+  content.append(installHelp);
+
+  let installPrompt = null;
+  const jaInstalado = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const esconderInstalacao = () => { install.hidden = true; installHelp.hidden = true; };
+  if (jaInstalado()) esconderInstalacao();
+  addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installPrompt = event;
+  });
+  install.addEventListener('click', async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      installPrompt = null;
+      if (choice.outcome === 'accepted') install.textContent = 'Instalando…';
+      return;
+    }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    installHelp.textContent = ios
+      ? 'No iPhone/iPad: abra este site no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.'
+      : 'Se o aviso não aparecer: abra o menu do navegador e escolha “Instalar app” ou “Adicionar à tela inicial”. A instalação exige HTTPS.';
+    installHelp.hidden = false;
+  });
+  addEventListener('appinstalled', esconderInstalacao);
 
   const scrim = document.createElement('div');
   scrim.className = 'sidebar-scrim';

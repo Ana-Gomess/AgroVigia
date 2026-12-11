@@ -2,7 +2,6 @@
 declare(strict_types=1);
 session_start();
 require_once dirname(__DIR__, 2) . '/src/database.php';
-require_once dirname(__DIR__, 2) . '/src/saude_video.php';
 require_once dirname(__DIR__, 2) . '/src/ai_runtime.php';
 header('Content-Type: application/json; charset=utf-8');
 
@@ -176,29 +175,12 @@ try {
         $videoId=idPost('video_id');
         $st=$pdo->prepare('SELECT setor_id,camera_id FROM videos_camera WHERE id=?');$st->execute([$videoId?:0]);$video=$st->fetch();
         if(!$video)resposta(['erro'=>'Vídeo da simulação não encontrado.'],404);
-        $tipoSaude = $_POST['saude_tipo'] ?? '';
-        if (!is_string($tipoSaude) || !in_array($tipoSaude, ['', 'ferida', 'termica'], true)) {
-            resposta(['erro'=>'Cenário de saúde inválido.'],422);
-        }
-        $exemploSaude = filter_var($_POST['saude_exemplo'] ?? 0, FILTER_VALIDATE_INT);
-        $segundoVideo = filter_var($_POST['segundo_video'] ?? 0, FILTER_VALIDATE_FLOAT);
-        if ($tipoSaude !== '') {
-            if ($exemploSaude === false || $exemploSaude < 0 || $exemploSaude >= 40
-                || $segundoVideo === false || !is_finite($segundoVideo) || $segundoVideo < 0) {
-                resposta(['erro'=>'Selecione um exemplo válido para a demonstração.'],422);
-            }
-        }
         $foto=$_FILES['quadro']??null;
         if(!is_array($foto)||($foto['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK||($foto['size']??0)<1||$foto['size']>2*1024*1024)resposta(['erro'=>'Quadro inválido ou maior que 2 MB.'],422);
         $mime=(new finfo(FILEINFO_MIME_TYPE))->file($foto['tmp_name']);$info=@getimagesize($foto['tmp_name']);
         if($mime!=='image/jpeg'||!$info||$info[0]*$info[1]>4000000)resposta(['erro'=>'O quadro deve ser JPEG válido, com até 4 megapixels.'],415);
         $resultadoDeteccao=analisarImagem($foto['tmp_name']);
         $quantidade=$resultadoDeteccao['quantidade'];
-        $saude = null;
-        $alertaSaude = null;
-        if ($quantidade > 0 && $tipoSaude !== '') {
-            $saude = analisarCenarioSaude($tipoSaude, $exemploSaude);
-        }
         $imagemId=null;
         if($quantidade>0){
             $pasta=$raiz.'/storage/cameras';if(!is_dir($pasta)&&!mkdir($pasta,0770,true)&&!is_dir($pasta))resposta(['erro'=>'Não foi possível preparar o armazenamento das imagens.'],500);
@@ -207,15 +189,10 @@ try {
                 $pdo->beginTransaction();
                 $st=$pdo->prepare("INSERT INTO imagens_cameras(setor_id,camera_id,arquivo,legenda,quantidade_bovinos,analisado_em,video_id) VALUES (?,?,?,'Simulação de vídeo: bovinos detectados',?,?,?)");
                 $st->execute([$video['setor_id'],$video['camera_id'],$nome,$quantidade,gmdate('Y-m-d H:i:s'),$videoId]);$imagemId=(int)$pdo->lastInsertId();
-                if ($saude !== null) {
-                    $alertaSaude = registrarSaudeVideo($pdo,$video,$videoId,$imagemId,null,
-                        $tipoSaude,$exemploSaude,(float)$segundoVideo,$saude);
-                }
                 $pdo->commit();
             }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();@unlink($pasta.'/'.$nome);throw $e;}
         }
-        resposta(['ok'=>true,'quantidade'=>$quantidade,'imagem_id'=>$imagemId,'alerta'=>$alertaSaude !== null,
-            'saude'=>$saude,'alerta_saude_id'=>$alertaSaude]);
+        resposta(['ok'=>true,'quantidade'=>$quantidade,'imagem_id'=>$imagemId,'alerta'=>false]);
     }
     resposta(['erro'=>'Ação não reconhecida.'],400);
 } catch (Throwable $e) {
