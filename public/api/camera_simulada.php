@@ -3,6 +3,7 @@ declare(strict_types=1);
 session_start();
 require_once dirname(__DIR__, 2) . '/src/database.php';
 require_once dirname(__DIR__, 2) . '/src/saude_video.php';
+require_once dirname(__DIR__, 2) . '/src/ai_runtime.php';
 header('Content-Type: application/json; charset=utf-8');
 
 function resposta(array $dados, int $status = 200): never
@@ -25,9 +26,9 @@ function idPost(string $campo): int|false
 function analisarQuadro(string $arquivo): int
 {
     $raiz = dirname(__DIR__, 2);
-    $python = $raiz . '/.venv/Scripts/python.exe';
-    $script = $raiz . '/ai/detectar.py';
-    if (!is_file($python) || !is_file($script) || !is_file($raiz . '/ai/models/yolo11n.pt')) {
+    $python = pythonExecutavel();
+    $script = scriptDeteccao();
+    if (!is_file($python) || !is_file($script) || !is_file(modeloDeteccao())) {
         throw new RuntimeException('A IA de detecção não está preparada neste computador.');
     }
     $log = tempnam($raiz.'/storage', 'quadro_');

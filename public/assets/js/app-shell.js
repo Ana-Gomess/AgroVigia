@@ -56,6 +56,8 @@
     for (const [href, label, icon, matches] of links) {
       const a = document.createElement('a');
       a.href = href;
+      a.title = label;
+      a.setAttribute('aria-label', label);
       a.className = 'sidebar-link' + (matches.includes(current) ? ' ativo' : '');
       if (matches.includes(current)) a.setAttribute('aria-current', 'page');
       a.innerHTML = `<span class="sidebar-icon">${icons[icon]}</span><span>${label}</span>`;

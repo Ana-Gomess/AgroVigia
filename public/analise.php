@@ -1,5 +1,5 @@
 <?php
-declare(strict_types=1); session_start(); require_once dirname(__DIR__).'/src/database.php';
+declare(strict_types=1); session_start(); require_once dirname(__DIR__).'/src/database.php'; require_once dirname(__DIR__).'/src/ai_runtime.php';
 function e(string $v): string {return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32)); $erro=null; $msg=$_SESSION['analise_msg']??null; unset($_SESSION['analise_msg']); $animais=[]; $analises=[]; $pdo=null;
 try {$pdo=banco();} catch(PDOException $ex){error_log($ex->getMessage());$erro='Não foi possível abrir o banco.';}
@@ -21,13 +21,13 @@ if($pdo && $_SERVER['REQUEST_METHOD']==='POST') {
   else {
    $mime=(new finfo(FILEINFO_MIME_TYPE))->file($foto['tmp_name']);$img=@getimagesize($foto['tmp_name']);
    if(!in_array($mime,['image/jpeg','image/png'],true)||!$img||$img[0]*$img[1]>24000000) $erro='Envie uma imagem JPEG ou PNG válida, com até 24 megapixels.';
-   elseif(!is_file(dirname(__DIR__).'/.venv/Scripts/python.exe')||!is_file(dirname(__DIR__).'/ai/models/yolo11n.pt')) $erro='A IA ainda não está preparada: instale a biblioteca e o modelo conforme o README.';
+   elseif(!is_file(pythonExecutavel())||!is_file(modeloDeteccao())) $erro='A IA ainda não está preparada: instale a biblioteca e o modelo conforme o README.';
    elseif(!is_dir($dir)&&!mkdir($dir,0770,true)&&!is_dir($dir)) $erro='Não foi possível preparar a pasta de imagens.';
    else {
     $nome=bin2hex(random_bytes(16)).($mime==='image/png'?'.png':'.jpg');$dest=$dir.'/'.$nome;
     if(!move_uploaded_file($foto['tmp_name'],$dest)) $erro='Não foi possível salvar a foto.';
     else {
-     $process=proc_open([dirname(__DIR__).'/.venv/Scripts/python.exe',dirname(__DIR__).'/ai/detectar.py',$dest],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,dirname(__DIR__));
+     $process=proc_open([pythonExecutavel(),scriptDeteccao(),$dest],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,dirname(__DIR__));
      if(!is_resource($process)) $erro='Não foi possível iniciar a IA.';
      else {fclose($pipes[0]);$output=stream_get_contents($pipes[1]);fclose($pipes[1]);$stderr=stream_get_contents($pipes[2]);fclose($pipes[2]);$code=proc_close($process);$resultado=json_decode(trim($output),true);if($code!==0||!is_array($resultado)||!isset($resultado['quantidade'])||!is_int($resultado['quantidade'])||$resultado['quantidade']<0){error_log('VisãoPecuaria IA: '.$stderr.' '.$output);$erro='Não foi possível analisar a foto. Confira a instalação da IA no README.';} else {try{$st=$pdo->prepare('INSERT INTO analises(arquivo,quantidade) VALUES (?,?)');$st->execute([$nome,$resultado['quantidade']]);$_SESSION['analise_msg']='Análise concluída. Confira o resultado antes de criar uma ocorrência.';header('Location: /analise.php',true,303);exit;}catch(PDOException $ex){error_log($ex->getMessage());$erro='Não foi possível guardar a análise.';}}}
      if($erro && is_file($dest)) unlink($dest);

@@ -1,4 +1,4 @@
-const CACHE='agrovigia-offline-v8';
+const CACHE='agrovigia-offline-v9';
 const SHELL=[
   '/offline_alertas.php','/assets/css/style.css','/assets/js/app-shell.js',
   '/assets/js/alertas_offline.js','/assets/js/comparar_alerta.js','/assets/js/comparacao_local.mjs',
@@ -22,7 +22,14 @@ self.addEventListener('fetch',event=>{
     })());
     return;
   }
-  if(SHELL.includes(url.pathname))event.respondWith(caches.match(url.pathname,{cacheName:CACHE}).then(cached=>cached||fetch(request)));
+  if(SHELL.includes(url.pathname)){
+    if(url.pathname==='/assets/css/style.css'||url.pathname==='/assets/js/app-shell.js'){
+      event.respondWith(fetch(request).then(async response=>{
+        if(response.ok){const cache=await caches.open(CACHE);await cache.put(url.pathname,response.clone());}
+        return response;
+      }).catch(()=>caches.match(url.pathname,{cacheName:CACHE})));
+    }else event.respondWith(caches.match(url.pathname,{cacheName:CACHE}).then(cached=>cached||fetch(request)));
+  }
 });
 
 function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open('agrovigia-offline-v1',2);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('queue'))db.createObjectStore('queue',{keyPath:'id'});if(!db.objectStoreNames.contains('animals'))db.createObjectStore('animals',{keyPath:'identificacao'});if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'key'});if(!db.objectStoreNames.contains('alertPacks'))db.createObjectStore('alertPacks',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 session_start();
 require_once dirname(__DIR__).'/src/database.php';
+require_once dirname(__DIR__).'/src/ai_runtime.php';
 function e(string $s):string{return htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 $root=dirname(__DIR__);
 $tipo=is_string($_REQUEST['tipo']??null)?$_REQUEST['tipo']:'ferida';
@@ -23,7 +24,7 @@ try{
   }
   $setor=filter_var($_POST['setor']??null,FILTER_VALIDATE_INT)?:null;$animal=filter_var($_POST['animal']??null,FILTER_VALIDATE_INT)?:null;
   foreach([['setores',$setor],['animais',$animal]] as [$t,$id])if($id){$st=$pdo->prepare("SELECT 1 FROM $t WHERE id=?");$st->execute([$id]);if(!$st->fetchColumn())throw new RuntimeException('Vínculo não encontrado.');}
-  $python=$root.'/.venv/Scripts/python.exe';
+  $python=pythonExecutavel();
   if(!is_file($python)||!is_file($root.'/ai/models/saude_sintetica/'.$tipo.'.npz'))throw new RuntimeException('Treinamento ainda não disponível.');
   $log=tempnam($root.'/storage','synthetic_');
   try{

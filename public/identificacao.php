@@ -2,6 +2,7 @@
 declare(strict_types=1);
 session_start();
 require_once dirname(__DIR__).'/src/database.php';
+require_once dirname(__DIR__).'/src/ai_runtime.php';
 function e(string $v): string {return htmlspecialchars($v, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8');}
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 $erro=null; $mensagem=$_SESSION['ident_msg']??null; unset($_SESSION['ident_msg']);
@@ -60,7 +61,7 @@ if ($pdo && $_SERVER['REQUEST_METHOD']==='POST') {
         else {
             $mime=(new finfo(FILEINFO_MIME_TYPE))->file($foto['tmp_name']);$info=@getimagesize($foto['tmp_name']);
             if(!in_array($mime,['image/jpeg','image/png'],true)||!$info||$info[0]*$info[1]>24000000) $erro='Envie uma imagem JPEG ou PNG válida com até 24 megapixels.';
-            elseif(!is_file(dirname(__DIR__).'/.venv/Scripts/python.exe')||!is_file(dirname(__DIR__).'/ai/models/yolo11n.pt')) $erro='Configure a IA conforme o README.';
+            elseif(!is_file(pythonExecutavel())||!is_file(modeloDeteccao())) $erro='Configure a IA conforme o README.';
             else {
                 $dir=dirname(__DIR__).'/storage/referencias';
                 if(!is_dir($dir)&&!mkdir($dir,0770,true)&&!is_dir($dir)) $erro='Não foi possível preparar o armazenamento.';
@@ -69,7 +70,7 @@ if ($pdo && $_SERVER['REQUEST_METHOD']==='POST') {
                     if(!move_uploaded_file($foto['tmp_name'],$arquivo)) $erro='Não foi possível carregar a foto.';
                     else {
                         $log=tempnam(dirname(__DIR__).'/storage','ia_');
-                        $processo=proc_open([dirname(__DIR__).'/.venv/Scripts/python.exe',dirname(__DIR__).'/ai/comparar.py',$acao==='referencia'?'validar':'comparar',$arquivo],[0=>['pipe','r'],1=>['pipe','w'],2=>['file',$log,'w']],$pipes,dirname(__DIR__));
+                        $processo=proc_open([pythonExecutavel(),scriptComparacao(),$acao==='referencia'?'validar':'comparar',$arquivo],[0=>['pipe','r'],1=>['pipe','w'],2=>['file',$log,'w']],$pipes,dirname(__DIR__));
                         if(!is_resource($processo)) $erro='Não foi possível iniciar a IA.';
                         else {
                             fclose($pipes[0]);$saida=stream_get_contents($pipes[1]);fclose($pipes[1]);$codigo=proc_close($processo);$dados=json_decode(trim($saida),true);

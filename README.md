@@ -145,3 +145,13 @@ VisãoPecuaria/
 - A comparação individual é experimental, depende de fotos de referência e não confirma identidade.
 - Os avisos móveis são demonstrativos e dependem de a tela de alertas permanecer aberta. Notificações do sistema exigem HTTPS e permissão do navegador.
 - Os formulários de análise online usam o servidor. A comparação em **Alertas baixados** usa o modelo experimental no navegador, disponível após a preparação online.
+
+## Demonstração online temporária
+
+O arquivo `render.yaml` e o `Dockerfile` preparam uma demonstração no plano gratuito do Render. A versão hospedada usa PHP, SQLite, um detector ONNX leve para possíveis bovinos e os exemplos sintéticos de saúde. O modelo é experimental e seus resultados exigem revisão humana. O computador local continua usando a configuração de IA descrita acima.
+
+Para publicar, crie uma conta no Render, conecte este repositório e crie um **Blueprint** a partir de `render.yaml`. Informe uma senha forte em `DEMO_PASSWORD` durante a criação. O acesso será protegido por autenticação HTTP: usuário `demo` e a senha escolhida. A URL HTTPS será fornecida pelo Render após o deploy. Não coloque a senha no GitHub. O `storage` local e o modelo `.pt` não são enviados para a hospedagem.
+
+Esta versão **não preserva dados**: cadastros, fotos, vídeos e alertas desaparecem quando o serviço reinicia, é redeployado ou fica inativo. O serviço gratuito pode hibernar após 15 minutos sem tráfego e demorar a abrir novamente. Use apenas dados fictícios na demonstração. Fotos de referência baixadas para uso offline podem continuar no navegador do aparelho até que os dados do site sejam apagados. Para uso contínuo, serão necessários armazenamento persistente, contas individuais, controle de acesso e revisão de segurança.
+
+Para conferir a abertura do contêiner em uma máquina com Docker em execução, use `docker build -t visaopecuaria-demo .` e `docker run --rm -p 10000:10000 -e DEMO_PASSWORD=sua-senha visaopecuaria-demo`. Abra `http://localhost:10000` com usuário `demo`. Os formulários hospedados exigem HTTPS por causa do cookie seguro de sessão. O contêiner local também usa dados temporários.

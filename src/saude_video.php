@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/ai_runtime.php';
 
 function analisarCenarioSaude(string $tipo, int $exemplo): array
 {
@@ -8,7 +9,7 @@ function analisarCenarioSaude(string $tipo, int $exemplo): array
     if ($log === false) throw new RuntimeException('Não foi possível preparar a análise.');
     try {
         $processo = proc_open(
-            [$raiz.'/.venv/Scripts/python.exe', $raiz.'/ai/saude_sintetica.py',
+            [pythonExecutavel(), $raiz.'/ai/saude_sintetica.py',
              'infer', '--kind', $tipo, '--index', (string)$exemplo],
             [0=>['pipe','r'], 1=>['pipe','w'], 2=>['file',$log,'w']],
             $pipes, $raiz

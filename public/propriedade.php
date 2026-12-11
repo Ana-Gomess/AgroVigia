@@ -2,12 +2,13 @@
 declare(strict_types=1);
 session_start();
 require_once dirname(__DIR__) . '/src/database.php';
+require_once dirname(__DIR__) . '/src/ai_runtime.php';
 
 function e(string $valor): string { return htmlspecialchars($valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function campo(string $nome): string { return isset($_POST[$nome]) && is_string($_POST[$nome]) ? trim($_POST[$nome]) : ''; }
 function idValido(mixed $valor): int|false { return filter_var($valor, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]); }
 function analisarImagemCamera(string $arquivo): int {
-    $raiz=dirname(__DIR__);$python=$raiz.'/.venv/Scripts/python.exe';$script=$raiz.'/ai/detectar.py';$modelo=$raiz.'/ai/models/yolo11n.pt';
+    $raiz=dirname(__DIR__);$python=pythonExecutavel();$script=scriptDeteccao();$modelo=modeloDeteccao();
     if(!is_file($python)||!is_file($script)||!is_file($modelo)) throw new RuntimeException('IA não preparada neste computador.');
     $processo=proc_open([$python,$script,$arquivo],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,$raiz);
     if(!is_resource($processo)) throw new RuntimeException('Não foi possível iniciar a IA.');
