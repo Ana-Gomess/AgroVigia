@@ -35,7 +35,7 @@ try {
     }
     echo json_encode(['alertas'=>$saida,'prazo_dias'=>7,'csrf'=>$_SESSION['csrf']],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
 }catch(Throwable $e){
-    error_log('VisãoPecuaria pacotes offline: '.$e->getMessage());
+    error_log('VisãoPecuária pacotes offline: '.$e->getMessage());
     http_response_code(500);
     echo json_encode(['erro'=>'Não foi possível preparar os alertas para uso offline.'],JSON_UNESCAPED_UNICODE);
 }

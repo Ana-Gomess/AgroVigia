@@ -42,11 +42,11 @@ try {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f8faf6">
-    <title>VisãoPecuaria | Visão geral</title>
+    <title>VisãoPecuária | Visão geral</title>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body class="home-reference">
-<header class="topo"><div class="container topo-interno"><a class="marca" href="/">VisãoPecuaria</a></div></header>
+<header class="topo"><div class="container topo-interno"><a class="marca" href="/">VisãoPecuária</a></div></header>
 <main class="container ref-dashboard">
   <div class="ref-main">
     <div class="ref-heading">
@@ -97,7 +97,7 @@ try {
     <?php endif; ?>
   </div>
   <aside class="ref-side" aria-label="Resumo e ações">
-    <div class="ref-side-top"><span class="ref-side-symbol" aria-hidden="true">✳</span><strong>VisãoPecuaria</strong></div>
+    <div class="ref-side-top"><span class="ref-side-symbol" aria-hidden="true">✳</span><strong>VisãoPecuária</strong></div>
     <div class="ref-side-content">
       <p class="ref-side-kicker">ACOMPANHAMENTO</p>
       <h2><?= $erroBanco ? 'Dados indisponíveis' : ($ocorrenciasPendentes > 0 ? fmt($ocorrenciasPendentes) . ' alerta(s) pendente(s)' : 'Rebanho em acompanhamento') ?></h2>

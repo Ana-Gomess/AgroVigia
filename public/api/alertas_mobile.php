@@ -12,4 +12,4 @@ try {
         $lista[]=['id'=>'saude-demo:'.$a['id'],'titulo'=>'Alerta de saúde · '.$animal,'texto'=>($a['tipo']==='ferida'?'Possível ferimento externo (simulação)':'Possível alteração térmica (simulação)').' · imagem '.(string)$a['arquivo_demo']];
     }
     echo json_encode(['alertas'=>$lista],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
-}catch(PDOException $ex){error_log('VisãoPecuaria notificações móveis: '.$ex->getMessage());http_response_code(500);echo json_encode(['erro'=>'Não foi possível consultar alertas.']);}
+}catch(PDOException $ex){error_log('VisãoPecuária notificações móveis: '.$ex->getMessage());http_response_code(500);echo json_encode(['erro'=>'Não foi possível consultar alertas.']);}

@@ -15,7 +15,7 @@ function analisarImagemCamera(string $arquivo): int {
     fclose($pipes[0]);$saida=stream_get_contents($pipes[1]);fclose($pipes[1]);$erroSaida=stream_get_contents($pipes[2]);fclose($pipes[2]);$codigo=proc_close($processo);
     $resultado=json_decode(trim($saida),true);
     if($codigo!==0||!is_array($resultado)||!isset($resultado['quantidade'])||!is_int($resultado['quantidade'])||$resultado['quantidade']<0) {
-        error_log('VisãoPecuaria análise de imagem de câmera: '.$erroSaida.' '.$saida);
+        error_log('VisãoPecuária análise de imagem de câmera: '.$erroSaida.' '.$saida);
         throw new RuntimeException(is_array($resultado)&&isset($resultado['erro'])?(string)$resultado['erro']:'Falha ao analisar imagem.');
     }
     return $resultado['quantidade'];
@@ -135,7 +135,7 @@ try {
         } elseif ($acao === 'excluir_imagem' && !$erros) {
             $st=$pdo->prepare('SELECT arquivo FROM imagens_cameras WHERE id=?');$st->execute([$id]);$nomeArquivo=$st->fetchColumn();
             if(!$nomeArquivo||!preg_match('/^[a-f0-9]{32}\.(jpg|png)$/',$nomeArquivo)) $erros[]='Imagem não encontrada.';
-            else {$st=$pdo->prepare('DELETE FROM imagens_cameras WHERE id=?');$st->execute([$id]);if($st->rowCount()!==1)$erros[]='Não foi possível remover a imagem.';else {$destino=dirname(__DIR__).'/storage/cameras/'.$nomeArquivo;if(is_file($destino)&&!unlink($destino))error_log('VisãoPecuaria: não foi possível apagar a imagem de câmera '.$nomeArquivo);}}
+            else {$st=$pdo->prepare('DELETE FROM imagens_cameras WHERE id=?');$st->execute([$id]);if($st->rowCount()!==1)$erros[]='Não foi possível remover a imagem.';else {$destino=dirname(__DIR__).'/storage/cameras/'.$nomeArquivo;if(is_file($destino)&&!unlink($destino))error_log('VisãoPecuária: não foi possível apagar a imagem de câmera '.$nomeArquivo);}}
         } elseif (!$erros && in_array($acao, ['excluir_setor','excluir_camera'], true)) {
             $tabela = $acao === 'excluir_setor' ? 'setores' : 'cameras';
             $st = $pdo->prepare("DELETE FROM $tabela WHERE id = ?"); $st->execute([$id]);
@@ -166,7 +166,7 @@ try {
         }
     }
 } catch (PDOException $ex) {
-    error_log('VisãoPecuaria propriedade: ' . $ex->getMessage());
+    error_log('VisãoPecuária propriedade: ' . $ex->getMessage());
     if ((int)($ex->errorInfo[1] ?? 0) === 19) $erros[] = 'Não foi possível salvar ou excluir. Verifique nomes duplicados e se o setor possui câmeras ou imagens vinculadas.';
     else $erros[] = 'Não foi possível acessar os dados. Tente novamente.';
     if ($pdo) {
@@ -175,8 +175,8 @@ try {
 }
 ?>
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Propriedade e câmeras | VisãoPecuaria</title><link rel="stylesheet" href="/assets/css/style.css"></head>
-<body><header class="topo"><div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">VP</span> VisãoPecuaria</a><a class="nav-link" href="/">Início</a></div></header>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Propriedade e câmeras | VisãoPecuária</title><link rel="stylesheet" href="/assets/css/style.css"></head>
+<body><header class="topo"><div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">VP</span> VisãoPecuária</a><a class="nav-link" href="/">Início</a></div></header>
 <main class="container cadastro">
 <p class="sobretitulo">PROPRIEDADE</p><h1>Propriedade e câmeras</h1>
 <p class="introducao">Cadastre a fazenda, seus setores e onde cada câmera está instalada.</p>

@@ -1,4 +1,4 @@
-/* VisãoPecuaria — comparação offline no aparelho + criação do alerta.
+/* VisãoPecuária — comparação offline no aparelho + criação do alerta.
    A foto enviada pelo fazendeiro é comparada com as referências do boi do
    alerta (YOLO local). O resultado entra numa fila IndexedDB e é enviado
    automaticamente ao servidor na próxima sincronização, virando um alerta

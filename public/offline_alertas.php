@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#173d2e">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="stylesheet" href="/assets/css/style.css">
-    <title>Alertas | VisãoPecuaria</title>
+    <title>Alertas | VisãoPecuária</title>
     <style>
         .offline-dados { display: grid; gap: 1rem; }
         .comparar-alerta { margin-top: 1.25rem; }
@@ -18,7 +18,7 @@
 </head>
 <body>
 <header class="topo">
-    <div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">VP</span> VisãoPecuaria</a></div>
+    <div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">VP</span> VisãoPecuária</a></div>
 </header>
 <main class="container cadastro">
     <p class="sobretitulo">ALERTAS · SEM INTERNET</p>

@@ -45,7 +45,7 @@ function analisarImagem(string $arquivo): array
     $resultado = json_decode(trim($saida), true);
     if ($codigo !== 0 || !is_array($resultado) || !isset($resultado['quantidade']) || !is_int($resultado['quantidade']) || $resultado['quantidade'] < 0
         || !isset($resultado['deteccoes']) || !is_array($resultado['deteccoes']) || count($resultado['deteccoes']) !== $resultado['quantidade']) {
-        error_log('VisãoPecuaria quadro simulado: ' . $erro . ' ' . $saida);
+        error_log('VisãoPecuária quadro simulado: ' . $erro . ' ' . $saida);
         throw new RuntimeException('Não foi possível analisar este quadro.');
     }
     foreach ($resultado['deteccoes'] as $caixa) {
@@ -102,7 +102,7 @@ try {
                 if(!is_resource($processo))throw new RuntimeException('Não foi possível separar os animais detectados.');
                 fclose($pipes[0]);$saida=stream_get_contents($pipes[1]);fclose($pipes[1]);$codigo=proc_close($processo);
                 $respostaCortes=json_decode(trim($saida),true);
-                if($codigo!==0||!is_array($respostaCortes)||count($respostaCortes['arquivos']??[])!==$quantidade){error_log('VisãoPecuaria recorte de detecções: '.(string)file_get_contents($log).' '.$saida);throw new RuntimeException('Não foi possível preparar um recorte para cada bovino.');}
+                if($codigo!==0||!is_array($respostaCortes)||count($respostaCortes['arquivos']??[])!==$quantidade){error_log('VisãoPecuária recorte de detecções: '.(string)file_get_contents($log).' '.$saida);throw new RuntimeException('Não foi possível preparar um recorte para cada bovino.');}
             } finally {unlink($log);}
 
             if(!move_uploaded_file($foto['tmp_name'],$destinoOriginal))throw new RuntimeException('Não foi possível guardar a imagem analisada.');
@@ -197,6 +197,6 @@ try {
     resposta(['erro'=>'Ação não reconhecida.'],400);
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) $pdo->rollBack();
-    error_log('VisãoPecuaria câmera simulada: '.$e->getMessage());
+    error_log('VisãoPecuária câmera simulada: '.$e->getMessage());
     resposta(['erro'=>$e instanceof RuntimeException ? $e->getMessage() : 'Falha ao processar a solicitação. Consulte o log do servidor.'],500);
 }

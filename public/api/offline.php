@@ -74,12 +74,12 @@ try {
         } catch(DomainException $ex) {
             if($pdo->inTransaction())$pdo->rollBack();$resultados[]=['id'=>$item['id'],'ok'=>false,'mensagem'=>$ex->getMessage()];
         } catch(PDOException $ex) {
-            if($pdo->inTransaction())$pdo->rollBack();error_log('VisãoPecuaria sincronização offline: '.$ex->getMessage());
+            if($pdo->inTransaction())$pdo->rollBack();error_log('VisãoPecuária sincronização offline: '.$ex->getMessage());
             $duplicado=(int)($ex->errorInfo[1]??0)===19;
             $resultados[]=['id'=>$item['id'],'ok'=>false,'mensagem'=>$duplicado?'Conflito de identificação ou registro relacionado inválido. Confira os dados e tente novamente.':'Não foi possível salvar no banco; o registro continua no celular.'];
         }
     }
     responder(['resultados'=>$resultados]);
 } catch(PDOException $ex) {
-    error_log('VisãoPecuaria API offline: '.$ex->getMessage());responder(['erro'=>'Não foi possível acessar o banco de dados.'],500);
+    error_log('VisãoPecuária API offline: '.$ex->getMessage());responder(['erro'=>'Não foi possível acessar o banco de dados.'],500);
 }

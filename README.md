@@ -1,4 +1,4 @@
-# VisãoPecuaria
+# VisãoPecuária
 
 ## Demonstração de alertas de saúde
 
@@ -91,7 +91,7 @@ Em **Identificação experimental**, envie fotos que contenham um único bovino 
 ## 7. Uso offline no celular
 
 1. Cadastre fotos de referência em **Identificação experimental** e associe um alerta ao animal. Ocorrências pendentes e alertas de simulação vinculados a um animal permitem a comparação.
-2. No celular, abra **Alertas** pelo endereço HTTPS do VisãoPecuaria com conexão. Aguarde a mensagem informando que há alertas com referências para comparar sem conexão. O navegador guarda o modelo uma vez (aproximadamente 22 MB incluindo o runtime) e baixa as imagens dos alertas com até quatro referências por animal.
+2. No celular, abra **Alertas** pelo endereço HTTPS do VisãoPecuária com conexão. Aguarde a mensagem informando que há alertas com referências para comparar sem conexão. O navegador guarda o modelo uma vez (aproximadamente 22 MB incluindo o runtime) e baixa as imagens dos alertas com até quatro referências por animal.
 3. Abra **Alertas baixados neste celular** e use **Tirar foto e comparar** ou **Escolher foto** no cartão do animal. A comparação acontece no aparelho. Enquadre um único bovino de um ângulo parecido com as referências. O resultado indica uma possível correspondência visual e exige conferência humana.
 
 **Manter offline** preserva um pacote até remoção manual. Os demais têm prazo local de sete dias, renovado enquanto houver atualizações online do alerta pendente. Para uso no celular, preserve os dados do site no navegador e acesse sempre pelo mesmo endereço.
@@ -118,7 +118,7 @@ Este servidor é destinado ao desenvolvimento local. O endereço `127.0.0.1` fun
 ## Estrutura
 
 ```text
-VisãoPecuaria/
+VisãoPecuária/
 ├── public/             Arquivos acessíveis pelo navegador
 │   ├── index.php       Página inicial
 │   └── assets/css/     Estilos da interface

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "VisãoPecuaria",
-  "short_name": "VisãoPecuaria",
+  "name": "VisãoPecuária",
+  "short_name": "VisãoPecuária",
   "description": "Acompanhe o rebanho e consulte alertas de saúde.",
   "lang": "pt-BR",
   "start_url": "/",

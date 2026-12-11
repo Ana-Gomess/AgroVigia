@@ -16,7 +16,7 @@ $pdo = null;
 try {
     $pdo = banco();
 } catch (PDOException $ex) {
-    error_log('VisãoPecuaria banco: ' . $ex->getMessage());
+    error_log('VisãoPecuária banco: ' . $ex->getMessage());
     $erros[] = 'Não foi possível abrir o banco de dados. Verifique se a pasta storage permite gravação e se o PDO SQLite está habilitado.';
 }
 if ($pdo !== null && $_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['editar'])) {
@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo !== null) {
             exit;
         } catch (PDOException $ex) {
             if ((int) ($ex->errorInfo[1] ?? 0) === 19) $erros[] = 'Este animal possui ocorrências ou fotos de referência e não pode ser excluído nesta versão, para preservar os registros.';
-            else { error_log('VisãoPecuaria exclusão: ' . $ex->getMessage()); $erros[] = 'Não foi possível excluir o animal.'; }
+            else { error_log('VisãoPecuária exclusão: ' . $ex->getMessage()); $erros[] = 'Não foi possível excluir o animal.'; }
         }
     }
     if ($acao !== 'excluir') {
@@ -107,9 +107,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo !== null) {
             exit;
         } catch (PDOException $ex) {
             if ((int) ($ex->errorInfo[1] ?? 0) === 19) $erros[] = 'Não foi possível salvar. Verifique se a identificação já está cadastrada.';
-            else { error_log('VisãoPecuaria cadastro: ' . $ex->getMessage()); $erros[] = 'Não foi possível salvar o animal. Tente novamente.'; }
+            else { error_log('VisãoPecuária cadastro: ' . $ex->getMessage()); $erros[] = 'Não foi possível salvar o animal. Tente novamente.'; }
         } catch (Throwable $ex) {
-            error_log('VisãoPecuaria foto do animal: ' . $ex->getMessage());
+            error_log('VisãoPecuária foto do animal: ' . $ex->getMessage());
             $erros[] = 'O animal foi salvo, mas não foi possível anexar a foto. Você pode tentar novamente ao editar o cadastro.';
         }
     }
@@ -117,11 +117,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo !== null) {
 }
 if ($pdo !== null) {
     try { $animais = $pdo->query('SELECT a.id, a.identificacao, a.nome, a.raca, a.sexo, a.nascimento, a.observacoes, (SELECT id FROM fotos_referencia f WHERE f.animal_id=a.id ORDER BY f.id DESC LIMIT 1) AS foto_id FROM animais a ORDER BY a.id DESC')->fetchAll(); }
-    catch (PDOException $ex) { error_log('VisãoPecuaria listagem: ' . $ex->getMessage()); $erros[] = 'Não foi possível carregar os animais cadastrados.'; }
+    catch (PDOException $ex) { error_log('VisãoPecuária listagem: ' . $ex->getMessage()); $erros[] = 'Não foi possível carregar os animais cadastrados.'; }
 }
 ?>
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Animais | VisãoPecuaria</title><link rel="stylesheet" href="/assets/css/style.css"></head>
-<body><header class="topo"><div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">VP</span> VisãoPecuaria</a><a class="nav-link" href="/">Início</a></div></header>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Animais | VisãoPecuária</title><link rel="stylesheet" href="/assets/css/style.css"></head>
+<body><header class="topo"><div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">VP</span> VisãoPecuária</a><a class="nav-link" href="/">Início</a></div></header>
 <main class="container cadastro"><p class="sobretitulo">REBANHO</p><h1>Cadastro de animais</h1><p class="introducao">Registre as informações básicas e acompanhe os animais cadastrados neste computador.</p>
 <?php if ($sucesso): ?><div class="mensagem sucesso" role="status"><?= e($sucesso) ?></div><?php endif; ?>
 <?php if ($erros): ?><div class="mensagem erro" role="alert"><strong>Revise as informações:</strong><ul><?php foreach ($erros as $erro): ?><li><?= e($erro) ?></li><?php endforeach; ?></ul></div><?php endif; ?>

@@ -1,4 +1,4 @@
-/* VisãoPecuaria — alertas offline neste aparelho.
+/* VisãoPecuária — alertas offline neste aparelho.
    Com conexão, baixa automaticamente ficha do boi, foto, vídeo e referências
    de cada alerta pendente (IndexedDB) e envia os alertas criados pela
    comparação no aparelho assim que a conexão volta. */

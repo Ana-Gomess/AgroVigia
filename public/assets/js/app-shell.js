@@ -1,4 +1,4 @@
-/* VisãoPecuaria — moldura do app: sidebar escura + barra superior.
+/* VisãoPecuária — moldura do app: sidebar escura + barra superior.
    Injeta a navegação em todas as páginas e recolhe os nós do <body>
    dentro de .app-content (o <header class="topo"> antigo é descartado). */
 (() => {
@@ -63,7 +63,7 @@
   const side = document.createElement('aside');
   side.className = 'app-sidebar';
   side.innerHTML =
-    `<a class="sidebar-brand" href="/"><span class="marca-icone">${folha}</span><strong>VisãoPecuaria</strong></a>`;
+    `<a class="sidebar-brand" href="/"><span class="marca-icone">${folha}</span><strong>VisãoPecuária</strong></a>`;
 
   for (const [rotulo, links] of grupos) {
     const titulo = document.createElement('p');
@@ -102,13 +102,13 @@
   const brand = document.createElement('a');
   brand.href = '/';
   brand.className = 'app-brand';
-  brand.innerHTML = `<span class="marca-icone">${folha}</span><strong>VisãoPecuaria</strong>`;
+  brand.innerHTML = `<span class="marca-icone">${folha}</span><strong>VisãoPecuária</strong>`;
 
   const install = document.createElement('button');
   install.className = 'pwa-install-button';
   install.type = 'button';
   install.textContent = 'Instalar app';
-  install.setAttribute('aria-label', 'Instalar VisãoPecuaria no celular');
+  install.setAttribute('aria-label', 'Instalar VisãoPecuária no celular');
 
   const installHelp = document.createElement('p');
   installHelp.className = 'pwa-install-help';

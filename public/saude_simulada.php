@@ -34,15 +34,15 @@ try {
     }
     $cenarios = cenariosDemoSaude($pdo);
 } catch (Throwable $ex) {
-    error_log('VisãoPecuaria saúde demonstrativa: ' . $ex->getMessage());
+    error_log('VisãoPecuária saúde demonstrativa: ' . $ex->getMessage());
     $erro = $ex instanceof RuntimeException ? $ex->getMessage() : 'Não foi possível carregar os cenários de demonstração.';
     $cenarios ??= [];
 }
 ?>
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173d2e"><title>Saúde demonstrativa | VisãoPecuaria</title><link rel="stylesheet" href="/assets/css/style.css"></head>
-<body><header class="topo"><div class="container topo-interno"><a class="marca" href="/">VisãoPecuaria</a><a class="nav-link" href="/alertas.php">Alertas</a></div></header>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173d2e"><title>Saúde demonstrativa | VisãoPecuária</title><link rel="stylesheet" href="/assets/css/style.css"></head>
+<body><header class="topo"><div class="container topo-interno"><a class="marca" href="/">VisãoPecuária</a><a class="nav-link" href="/alertas.php">Alertas</a></div></header>
 <main class="container cadastro"><p class="sobretitulo">DEMONSTRAÇÃO DE SAÚDE</p><h1>Imagens associadas ao rebanho</h1>
 <p class="introducao">Estas quatro imagens ilustram como um alerta pode relacionar o sinal observado a uma ficha de animal.</p>
 <div class="aviso"><strong>Associação pré-configurada para apresentação:</strong> ferida_1 e termica_1 ficam ligadas a vaca_008; ferida_2 fica ligada a vaca_001; termica_2 fica ligada a vaca_004. Esta demonstração não faz reidentificação visual nem diagnóstico real. As imagens térmicas são ilustrações sem leitura de temperatura.</div>

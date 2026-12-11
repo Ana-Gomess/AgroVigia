@@ -18,7 +18,7 @@ self.addEventListener('fetch',event=>{
     event.respondWith((async()=>{
       if(url.pathname==='/offline_alertas.php') {const page=await stored();if(page)return page;}
       try {return await fetch(request);}
-      catch {return await stored()||new Response('Abra o VisãoPecuaria offline para consultar dados previamente baixados.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}
+      catch {return await stored()||new Response('Abra o VisãoPecuária offline para consultar dados previamente baixados.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}
     })());
     return;
   }

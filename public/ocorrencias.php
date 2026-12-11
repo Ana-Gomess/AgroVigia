@@ -106,14 +106,14 @@ try {
     }
 } catch (PDOException $ex) {
     if ($pdo && $pdo->inTransaction()) $pdo->rollBack();
-    error_log('VisãoPecuaria ocorrências: ' . $ex->getMessage());
+    error_log('VisãoPecuária ocorrências: ' . $ex->getMessage());
     $erros[] = (int)($ex->errorInfo[1] ?? 0) === 19 ? 'Não foi possível salvar. Confira se o animal ainda está cadastrado.' : 'Não foi possível acessar ou salvar as ocorrências.';
     if ($pdo && !$animais) { try { $animais = $pdo->query('SELECT id, identificacao, nome FROM animais ORDER BY identificacao')->fetchAll(); } catch (PDOException $ignorado) { error_log($ignorado->getMessage()); } }
 }
 ?>
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manejo | VisãoPecuaria</title><link rel="stylesheet" href="/assets/css/style.css"></head><body>
-<header class="topo"><div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">VP</span> VisãoPecuaria</a><a class="nav-link" href="/">Início</a></div></header>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manejo | VisãoPecuária</title><link rel="stylesheet" href="/assets/css/style.css"></head><body>
+<header class="topo"><div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">VP</span> VisãoPecuária</a><a class="nav-link" href="/">Início</a></div></header>
 <main class="container cadastro"><p class="sobretitulo">ACOMPANHAMENTO</p><h1>Manejo</h1><p class="introducao">Registre vacinações, tratamentos, pesagens e outras atividades do rebanho.</p>
 <?php if ($sucesso): ?><div class="mensagem sucesso" role="status"><?=e($sucesso)?></div><?php endif; ?>
 <?php if ($erros || $errosFiltros): ?><div class="mensagem erro" role="alert"><strong>Revise as informações:</strong><ul><?php foreach (array_merge($erros, $errosFiltros) as $erro): ?><li><?=e($erro)?></li><?php endforeach; ?></ul></div><?php endif; ?>

@@ -48,7 +48,7 @@ if ($pdo && $_SERVER['REQUEST_METHOD']==='POST') {
                 if($st->rowCount()!==1) $erro='Não foi possível excluir a foto de referência.';
                 else {
                     $path=dirname(__DIR__).'/storage/referencias/'.$nome;
-                    if(is_file($path)&&!unlink($path)) error_log('VisãoPecuaria: não foi possível remover arquivo de referência '.$nome);
+                    if(is_file($path)&&!unlink($path)) error_log('VisãoPecuária: não foi possível remover arquivo de referência '.$nome);
                     $_SESSION['ident_msg']='Foto de referência removida.';header('Location: /identificacao.php',true,303);exit;
                 }
             }
@@ -74,7 +74,7 @@ if ($pdo && $_SERVER['REQUEST_METHOD']==='POST') {
                         if(!is_resource($processo)) $erro='Não foi possível iniciar a IA.';
                         else {
                             fclose($pipes[0]);$saida=stream_get_contents($pipes[1]);fclose($pipes[1]);$codigo=proc_close($processo);$dados=json_decode(trim($saida),true);
-                            if($codigo!==0||!is_array($dados)) {error_log('VisãoPecuaria comparação: '.@file_get_contents($log));$erro=is_array($dados)&&isset($dados['erro'])?(string)$dados['erro']:'Não foi possível analisar a foto.';}
+                            if($codigo!==0||!is_array($dados)) {error_log('VisãoPecuária comparação: '.@file_get_contents($log));$erro=is_array($dados)&&isset($dados['erro'])?(string)$dados['erro']:'Não foi possível analisar a foto.';}
                             elseif($acao==='comparar') {$_SESSION['ident_resultado']=$dados['candidatos']??[];unlink($arquivo);@unlink($log);header('Location: /identificacao.php',true,303);exit;}
                             else {
                                 $animalRaw=isset($_POST['animal'])&&is_string($_POST['animal'])?$_POST['animal']:'';
@@ -100,8 +100,8 @@ if ($pdo && $_SERVER['REQUEST_METHOD']==='POST') {
     }
 }
 if($pdo) {try {$animais=$pdo->query('SELECT id,identificacao,nome FROM animais ORDER BY identificacao')->fetchAll();$refs=$pdo->query('SELECT f.id,f.animal_id,a.identificacao,a.nome FROM fotos_referencia f JOIN animais a ON a.id=f.animal_id ORDER BY f.id DESC LIMIT 30')->fetchAll();} catch(PDOException $ex){error_log($ex->getMessage());$erro='Não foi possível carregar as referências.';}}
-?><!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Identificação experimental | VisãoPecuaria</title><link rel="stylesheet" href="/assets/css/style.css"></head><body>
-<header class="topo"><div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">VP</span> VisãoPecuaria</a><a class="nav-link" href="/">Início</a></div></header>
+?><!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Identificação experimental | VisãoPecuária</title><link rel="stylesheet" href="/assets/css/style.css"></head><body>
+<header class="topo"><div class="container topo-interno"><a class="marca" href="/"><span class="marca-icone">VP</span> VisãoPecuária</a><a class="nav-link" href="/">Início</a></div></header>
 <main class="container cadastro"><p class="sobretitulo">IDENTIFICAÇÃO</p><h1>Comparação de animais</h1><p class="introducao">Adicione fotos identificadas e compare uma nova imagem com as referências.</p>
 <div class="aviso"><strong>Experimento:</strong> a IA usada é genérica e não foi validada para reconhecer indivíduos. Os candidatos são apenas sugestões visuais: nenhum deles pode ser o animal procurado. Use fotos com um bovino por imagem e confira manualmente.</div>
 <?php if($mensagem):?><div class="mensagem sucesso" role="status"><?=e($mensagem)?></div><?php endif;?><?php if($erro):?><div class="mensagem erro" role="alert"><?=e($erro)?></div><?php endif;?>
