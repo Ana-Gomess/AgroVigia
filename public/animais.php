@@ -54,13 +54,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo !== null) {
     }
     if ($acao === 'excluir' && !$erros) {
         try {
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare('SELECT arquivo FROM fotos_referencia WHERE animal_id = ?');
+            $stmt->execute([$id]);
+            $fotos = $stmt->fetchAll(PDO::FETCH_COLUMN);
+            $pdo->prepare('DELETE FROM fotos_referencia WHERE animal_id = ?')->execute([$id]);
             $stmt = $pdo->prepare('DELETE FROM animais WHERE id = ?');
             $stmt->execute([$id]);
+            $pdo->commit();
+            foreach ($fotos as $foto) {
+                $caminho = dirname(__DIR__) . '/storage/' . basename((string) $foto);
+                if (is_file($caminho)) @unlink($caminho);
+            }
             $_SESSION['sucesso'] = $stmt->rowCount() ? 'Animal excluído.' : 'Animal não encontrado.';
             header('Location: /animais.php', true, 303);
             exit;
         } catch (PDOException $ex) {
-            if ((int) ($ex->errorInfo[1] ?? 0) === 19) $erros[] = 'Este animal possui ocorrências ou fotos de referência e não pode ser excluído nesta versão, para preservar os registros.';
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            if ((int) ($ex->errorInfo[1] ?? 0) === 19) $erros[] = 'Este animal possui registros de manejo ou alertas associados. Remova esses registros primeiro para preservar o histórico.';
             else { error_log('VisãoPecuária exclusão: ' . $ex->getMessage()); $erros[] = 'Não foi possível excluir o animal.'; }
         }
     }
