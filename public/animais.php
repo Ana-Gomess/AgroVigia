@@ -7,6 +7,9 @@ function e(string $valor): string { return htmlspecialchars($valor, ENT_QUOTES |
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 $valores = ['identificacao' => '', 'nome' => '', 'raca' => '', 'sexo' => '', 'nascimento' => '', 'observacoes' => ''];
 $erros = [];
+$errosFlash = $_SESSION['erro_animais'] ?? [];
+unset($_SESSION['erro_animais']);
+$erros = is_array($errosFlash) ? $errosFlash : [];
 $sucesso = $_SESSION['sucesso'] ?? null;
 unset($_SESSION['sucesso']);
 $animais = [];
@@ -74,6 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo !== null) {
             if ((int) ($ex->errorInfo[1] ?? 0) === 19) $erros[] = 'Este animal possui registros de manejo ou alertas associados. Remova esses registros primeiro para preservar o histórico.';
             else { error_log('VisãoPecuária exclusão: ' . $ex->getMessage()); $erros[] = 'Não foi possível excluir o animal.'; }
         }
+        $_SESSION['erro_animais'] = $erros;
+        header('Location: /animais.php', true, 303);
+        exit;
     }
     if ($acao !== 'excluir') {
     if ($valores['identificacao'] === '' || mb_strlen($valores['identificacao']) > 80) $erros[] = 'Informe uma identificação com até 80 caracteres.';
