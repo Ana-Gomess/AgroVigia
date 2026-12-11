@@ -168,7 +168,7 @@
 
     async function comparacaoPreparada() {
         if (!('caches' in window) || !navigator.serviceWorker?.controller) return false;
-        try { return Boolean(await caches.match('/assets/comparacao/yolo11n-bovino-v1.onnx', { cacheName: 'agrovigia-offline-v12' })); }
+        try { return Boolean(await caches.match('/assets/comparacao/yolo11n-bovino-v1.onnx', { cacheName: 'agrovigia-offline-v13' })); }
         catch { return false; }
     }
 
