@@ -42,6 +42,9 @@ try {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f8faf6">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+    <link rel="apple-touch-icon" href="/assets/icon-180.png">
     <title>VisãoPecuária | Visão geral</title>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
