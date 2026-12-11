@@ -36,7 +36,7 @@
         showInPage(item);
         if (systemNotificationReady && Notification.permission === 'granted') {
           const reg = await registration();
-          if (reg) await reg.showNotification(item.titulo, {body: item.texto, icon: '/assets/icon.svg', tag: item.id, data: {url: '/alertas.php'}});
+          if (reg) await reg.showNotification(item.titulo, {body: item.texto, icon: '/assets/icon-192.png', tag: item.id, data: {url: '/alertas.php'}});
         }
       }
       localStorage.setItem(KEY, JSON.stringify([...known].slice(-300)));

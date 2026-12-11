@@ -1,4 +1,4 @@
-const CACHE='agrovigia-offline-v13';
+const CACHE='agrovigia-offline-v14';
 const SHELL=[
   '/offline_alertas.php','/assets/css/style.css','/assets/js/app-shell.js',
   '/assets/js/alertas_offline.js','/assets/js/comparar_alerta.js','/assets/js/comparacao_local.mjs',
