@@ -1049,3 +1049,8 @@ body:not(.home-reference) .notificacoes-painel .mensagem{background:rgba(255,255
   body:not(.home-reference) .sidebar-icon{background:rgba(255,255,255,.09)}
   body .app-content>.container{padding:22px 18px 38px}
 }
+.demo-midia-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:1rem 0}
+.demo-midia-grade figure{margin:0;border:1px solid #dce8df;border-radius:12px;overflow:hidden;background:#f7faf7}
+.demo-midia-grade img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.demo-midia-grade figcaption{padding:.5rem .7rem;font-size:.85rem;color:#385646}
+@media(max-width:560px){.demo-midia-grade{grid-template-columns:1fr}}

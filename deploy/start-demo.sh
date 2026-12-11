@@ -30,4 +30,7 @@ for kind in ('ferida', 'termica'):
             Image.fromarray(image).save(path)
 PY
 chown -R www-data:www-data /var/www/agrovigia/storage
+
+php deploy/seed-demo.php
+chown -R www-data:www-data /var/www/agrovigia/storage
 exec apache2-foreground

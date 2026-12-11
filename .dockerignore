@@ -2,6 +2,8 @@
 .venv
 .env
 work
+teste
+demo_midias
 .verificacao
 storage/*
 !storage/.gitkeep

@@ -7,4 +7,6 @@
 /ai/models/*.pt
 /.verificacao/
 /work/
+/teste/
+/demo_midias/
 *.pyc
